@@ -1,10 +1,9 @@
-My Diet PWA - النسخة الشخصية الأولية
+My Diet - Personal PWA v2
+========================
+Features: dashboard, food log and approximate nutrition database, body progress, workout log, local rule-based coach, JSON backup/restore, light/dark theme, offline cache.
 
-تشغيل سريع:
-- افتح index.html في متصفح حديث على الكمبيوتر لمعاينة النسخة.
-- لاستخدامها كتطبيق PWA قابل للتثبيت والعمل دون إنترنت: ارفع محتويات هذا المجلد على استضافة HTTPS (مثل GitHub Pages أو Netlify)، ثم افتح الرابط في Chrome على Android واختر Add to Home screen / Install app.
-- بعد أول تحميل ناجح، يخزن Service Worker ملفات الواجهة للاستخدام دون اتصال.
-- البيانات تحفظ محليًا في المتصفح عبر localStorage، ولا تتم مزامنتها تلقائيًا بين الأجهزة.
-- استخدم إعدادات النسخ الاحتياطي لتصدير واستيراد قياساتك.
+Compatibility: retains the existing localStorage key "mydiet-v1". Existing settings and measurements are retained; food and workout logs are added. Data remains local to this browser/device; no cloud sync or login.
 
-ملاحظة: نسخة أولية؛ وجباتها ومقاديرها مرجعية قابلة للتعديل وليست حاسبة تغذية دقيقة. لا تعتمد على تقديرات السعرات قبل إضافة قاعدة بيانات غذائية موثوقة.
+Deployment: replace index.html, manifest.webmanifest and sw.js in the existing GitHub repository root on main. Wait for Pages to redeploy. On phone, open the site while online once and reload. Export a backup before clearing browser/site data.
+
+Nutrition values are estimates; check food labels and preparation methods.
