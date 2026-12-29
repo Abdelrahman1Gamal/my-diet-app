@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e"><meta name="description" content="متابعة نظامك الغذائي والوجبات والوزن بدون إنترنت">
+<link rel="manifest" href="manifest.webmanifest">
+<title>My Diet | نظامي الغذائي</title>
+<style>
+:root{--bg:#f4f7f6;--card:#fff;--ink:#172523;--muted:#6b7b78;--brand:#0f766e;--brand2:#dff4ef;--line:#e5ece9;--orange:#f59e0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:82px}
+header{background:linear-gradient(135deg,#115e59,#0f766e);color:white;padding:24px 18px 28px;border-radius:0 0 24px 24px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:22px;font-weight:800}.sub{opacity:.82;font-size:13px;margin-top:4px}
+.pill{border:1px solid #ffffff55;border-radius:20px;padding:6px 10px;font-size:12px}
+.wrap{max-width:760px;margin:auto;padding:0 14px}.summary{margin-top:-14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:0 4px 18px #153c3210}
+.kpi small{color:var(--muted)}.kpi strong{display:block;font-size:25px;margin-top:4px}.kpi em{font-style:normal;font-size:12px;color:var(--muted)}
+section{margin-top:18px}.section-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+.progress{height:9px;background:#e9efed;border-radius:20px;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;background:var(--brand);width:0}
+.meal{display:flex;gap:12px;align-items:flex-start;margin-bottom:9px}.emoji{width:42px;height:42px;border-radius:13px;background:var(--brand2);display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.meal h3{margin:0 0 4px;font-size:15px}.meal p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}.meal .time{font-size:11px;color:var(--brand);font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}button{border:0;background:var(--brand);color:#fff;border-radius:11px;padding:10px 13px;font:inherit;font-size:13px;cursor:pointer}button.secondary{background:var(--brand2);color:#115e59}button.ghost{background:#f1f5f4;color:var(--ink)}input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}label{display:block;font-size:12px;color:var(--muted);margin:9px 0 5px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:var(--muted);padding:7px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}nav button.active{color:var(--brand);font-weight:800}nav span{font-size:19px}
+.page{display:none}.page.active{display:block}.foodrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.foodrow:last-child{border:0}
+.notice{background:#fff8e8;border:1px solid #f7dfaa;border-radius:13px;padding:12px;font-size:12px;line-height:1.7;color:#76520d}
+footer{text-align:center;color:var(--muted);font-size:11px;margin:22px 0}
+@media(min-width:600px){.summary{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="top"><div><div class="brand">🥗 My Diet</div><div class="sub">نظامك الغذائي ومتابعة تقدمك</div></div><div class="pill">📵 يعمل Offline</div></div><div style="margin-top:20px"><div style="font-size:13px;opacity:.85">هدف السعرات اليومي</div><div style="font-size:32px;font-weight:850"><span id="goalTop">2000</span> <small style="font-size:14px">kcal</small></div><div class="sub">هدف مبدئي قابل للتعديل حسب تقدمك</div></div></div></header>
+<main class="wrap">
+<div class="summary">
+ <div class="card kpi"><small>🔥 السعرات المستهدفة</small><strong id="goalKpi">2000</strong><em>كيلو كالوري</em></div>
+ <div class="card kpi"><small>💪 البروتين المستهدف</small><strong>150 جم</strong><em>هدف يومي مبدئي</em></div>
+ <div class="card kpi"><small>⚖️ آخر وزن</small><strong id="lastWeight">—</strong><em>كجم</em></div>
+ <div class="card kpi"><small>📏 محيط البطن</small><strong id="lastWaist">—</strong><em>سم</em></div>
+</div>
+<div id="home" class="page active">
+<section class="card"><div class="section-head"><h2>🎯 أهداف اليوم</h2><button class="ghost" onclick="showPage('settings')">تعديل</button></div><div class="formgrid"><div><label>السعرات اليومية</label><input id="goalInput" type="number" value="2000" min="1000" max="5000"></div><div><label>البروتين (جم)</label><input id="proteinInput" type="number" value="150" min="40" max="300"></div></div><div class="progress"><span id="calBar"></span></div><div class="muted" id="calText">سجّل أكلك لمتابعة السعرات المستهلكة.</div></section>
+<section><div class="section-head"><h2>🍽️ وجباتك اليومية</h2><span class="muted">المواعيد المتفق عليها</span></div>
+<div class="card meal"><div class="emoji">🍳</div><div><div class="time">11:00 صباحًا · بعد الجيم</div><h3>الفطار</h3><p>بيضتان كاملتان + 150 جم بياض بيض + شريحتا توست حبوب كاملة + خضار + ثمرة فاكهة.</p></div></div>
+<div class="card meal"><div class="emoji">🍗</div><div><div class="time">3:00 عصرًا</div><h3>الغداء</h3><p>180–200 جم فراخ أو سمك + 150–180 جم أرز بسمتي مطبوخ + سلطة + 10 جم زيت زيتون.</p></div></div>
+<div class="card meal"><div class="emoji">🥣</div><div><div class="time">6:30 مساءً</div><h3>السناك</h3><p>200 جم زبادي يوناني عالي البروتين + 15 جم مكسرات. ممكن زبادي منزلي مُصفّى.</p></div></div>
+<div class="card meal"><div class="emoji">🐟</div><div><div class="time">9:00 مساءً</div><h3>العشاء</h3><p>180 جم سمك أو بديل بروتين + 200 جم بطاطس + خضار مطبوخ.</p></div></div>
+</section>
+<section class="notice">⚠️ الوجبات نموذج مبدئي وليست محسوبة بدقة على 2000 سعر. احسب الزيت وأوزان الطعام الفعلية، وعدّل الهدف مع مختص حسب الوزن والطاقة والحالة الصحية.</section>
+</div>
+<div id="alternatives" class="page">
+<section><div class="section-head"><h2>🔄 بدائل الوجبات</h2><span class="muted">بدّل حسب المتاح</span></div>
+<div class="card"><h2>💪 بدائل البروتين</h2><div class="foodrow"><span>فراخ مشوية</span><b>180–200 جم</b></div><div class="foodrow"><span>سمك أبيض</span><b>200–220 جم</b></div><div class="foodrow"><span>جمبري</span><b>200–220 جم</b></div><div class="foodrow"><span>لحمة قليلة الدهون</span><b>160–180 جم</b></div><div class="foodrow"><span>تونة مصفّاة</span><b>150–170 جم أحيانًا</b></div><div class="foodrow"><span>زبادي يوناني</span><b>حسب بروتين الملصق</b></div></div>
+<div class="card" style="margin-top:10px"><h2>🍚 بدائل النشويات</h2><div class="foodrow"><span>أرز مطبوخ</span><b>150–180 جم</b></div><div class="foodrow"><span>بطاطس</span><b>250–300 جم</b></div><div class="foodrow"><span>برغل مطبوخ</span><b>150–180 جم</b></div><div class="foodrow"><span>توست حبوب كاملة</span><b>حسب حجم الشريحة</b></div></div>
+<div class="card" style="margin-top:10px"><h2>🥣 بدائل السناك</h2><div class="foodrow"><span>زبادي يوناني منزلي</span><b>200 جم</b></div><div class="foodrow"><span>جبنة قريش</span><b>حسب الملصق</b></div><div class="foodrow"><span>زبادي عالي البروتين</span><b>حسب الملصق</b></div><div class="foodrow"><span>مكسرات</span><b>15 جم</b></div></div></section>
+</div>
+<div id="progress" class="page">
+<section class="card"><h2>📈 تسجيل الوزن والقياسات</h2><div class="formgrid"><div><label>الوزن (كجم)</label><input id="weight" type="number" step=".1" placeholder="مثال 106.8"></div><div><label>محيط البطن (سم)</label><input id="waist" type="number" step=".1" placeholder="مثال 110"></div></div><label>التاريخ</label><input id="date" type="date"><div class="actions"><button onclick="saveMeasure()">حفظ القياس</button></div></section>
+<section class="card"><div class="section-head"><h2>📋 سجل القياسات</h2><button class="ghost" onclick="clearMeasures()">مسح السجل</button></div><div id="history" class="muted">لا توجد قياسات مسجلة بعد.</div></section>
+</div>
+<div id="settings" class="page">
+<section class="card"><h2>⚙️ إعداداتك</h2><label>اسم الملف الشخصي</label><input id="profileName" value="ملفي الشخصي"><label>هدف السعرات (kcal)</label><input id="settingsGoal" type="number" value="2000"><label>هدف البروتين (جم)</label><input id="settingsProtein" type="number" value="150"><div class="actions"><button onclick="saveSettings()">حفظ الإعدادات</button></div></section>
+<section class="card" style="margin-top:10px"><h2>💾 النسخ الاحتياطي</h2><p class="muted">صدّر بيانات الوزن والإعدادات إلى ملف، أو استعد نسخة سابقة.</p><div class="actions"><button onclick="exportData()">تصدير نسخة</button><button class="secondary" onclick="document.getElementById('importFile').click()">استيراد نسخة</button><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"></div></section>
+<section class="notice" style="margin-top:10px">🔒 بياناتك تُحفظ محليًا في المتصفح على هذا الجهاز. لا يوجد حساب أو إرسال تلقائي للبيانات إلى أي خادم.</section>
+</div>
+<footer>My Diet · نسخة شخصية أولية · بياناتك على جهازك</footer>
+</main>
+<nav><button class="active" data-page="home" onclick="showPage('home',this)"><span>🏠</span>الرئيسية</button><button data-page="alternatives" onclick="showPage('alternatives',this)"><span>🔄</span>البدائل</button><button data-page="progress" onclick="showPage('progress',this)"><span>📊</span>التقدم</button><button data-page="settings" onclick="showPage('settings',this)"><span>⚙️</span>الإعدادات</button></nav>
+<script>
+const $=id=>document.getElementById(id);
+const get=()=>JSON.parse(localStorage.getItem('mydiet-v1')||'{"goal":2000,"protein":150,"name":"ملفي الشخصي","measures":[]}');
+let state=get();
+function persist(){localStorage.setItem('mydiet-v1',JSON.stringify(state));render()}
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));(btn||document.querySelector('nav [data-page="'+id+'"]')).classList.add('active')}
+function render(){ $('goalTop').textContent=state.goal;$('goalKpi').textContent=state.goal;$('goalInput').value=state.goal;$('settingsGoal').value=state.goal;$('proteinInput').value=state.protein;$('settingsProtein').value=state.protein;$('profileName').value=state.name;$('lastWeight').textContent=state.measures.length?state.measures[state.measures.length-1].weight:'—';$('lastWaist').textContent=state.measures.length?state.measures[state.measures.length-1].waist:'—';$('history').innerHTML=state.measures.length?state.measures.slice().reverse().map(m=>`<div class="foodrow"><span>${m.date}</span><b>${m.weight} كجم · ${m.waist||'—'} سم</b></div>`).join(''):'لا توجد قياسات مسجلة بعد.'}
+function saveSettings(){state.goal=Math.max(1000,Number($('settingsGoal').value)||2000);state.protein=Math.max(40,Number($('settingsProtein').value)||150);state.name=$('profileName').value||'ملفي الشخصي';persist();alert('تم حفظ الإعدادات')}
+function saveMeasure(){let w=Number($('weight').value),wa=Number($('waist').value);if(!w){alert('اكتب الوزن أولًا');return}state.measures.push({weight:w,waist:wa||'',date:$('date').value||new Date().toISOString().slice(0,10)});persist();$('weight').value='';$('waist').value='';alert('تم حفظ القياس')}
+function clearMeasures(){if(confirm('متأكد من مسح سجل القياسات؟')){state.measures=[];persist()}}
+function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='MyDiet-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.measures))throw 0;state=d;persist();alert('تم استيراد النسخة')}catch(_){alert('ملف النسخة غير صالح')}};r.readAsText(f)}
+$('goalInput').addEventListener('change',()=>{$('settingsGoal').value=$('goalInput').value;saveSettings()});
+$('date').value=new Date().toISOString().slice(0,10);render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
