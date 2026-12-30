@@ -49,6 +49,11 @@ footer{text-align:center;color:var(--muted);font-size:10px;margin:20px 0}
 .skip-line{display:flex;align-items:center;gap:8px}
 </style>
 <style>
+
+/* V18: compact collapsed food alternative dropdown */
+#mealPlan .food-dropdown-label{display:block;margin:10px 0 5px;font-size:12px;color:var(--muted)}
+#mealPlan .food-dropdown{display:block;width:100%;min-height:48px;box-sizing:border-box;padding:10px 38px 10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--soft);color:var(--ink);font:inherit;font-size:14px;direction:rtl;appearance:auto}
+#mealPlan .food-dropdown:focus{outline:2px solid var(--brand);outline-offset:2px}
 /* V14 mobile-first meal-plan layout */
 #mealPlan{display:flex!important;flex-direction:column!important;gap:14px!important;width:100%;min-width:0;overflow:visible}
 #mealPlan .meal-v14{display:block!important;width:100%!important;max-width:100%;min-width:0;box-sizing:border-box;margin:0!important;padding:14px!important;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
@@ -541,8 +546,8 @@ function renderMeals(){
  const mealCards=MEALS.map(m=>{
   const slots=m.slots.map((sl,s)=>{
    const key=m.id+s,c=choiceOf(key,sl),all=sl[0].flatMap(g=>SUBS[g].items.map((_,i)=>({g,i}))),it=itemInfo(c.g,c.i),v=valuesOf(c.g,c.i,c.qty),d=guideOf(it.name);
-   const options=all.map(o=>{const x=itemInfo(o.g,o.i),selected=o.g===c.g&&o.i===c.i;return `<label class="food-option ${selected?'selected':''}"><input type="radio" name="slot-${key}" value="${o.g}:${o.i}" ${selected?'checked':''} onchange="setChoice('${key}',${s},'item',this.value)"><span class="food-option-main">${x.emoji} <b>${escapeHtml(x.name)}</b><small>الكمية الأساسية: ${x.base} ${x.unit}</small></span></label>`}).join('');
-   return `<div class="meal-slot"><b>${it.emoji} ${escapeHtml(SUBS[c.g].title)} — اختار اختيارًا واحدًا</b>${options}<label>الكمية الفعلية (${it.unit})</label><input type="number" min="0.1" step="any" value="${c.qty}" onchange="setChoice('${key}',${s},'qty',this.value)"><div class="nutrition-grid"><span>🔥 ${d.known===false?'السعرات: غير متاحة':Math.round(v.cal)+' kcal'}</span><span>🥩 بروتين ${d.known===false?'غير متاح':v.protein.toFixed(1)+' جم'}</span><span>🍚 كارب ${d.known===false?'غير متاح':v.carbs.toFixed(1)+' جم'}</span><span>🥑 دهون ${d.known===false?'غير متاح':v.healthyFat.toFixed(1)+' جم'}</span><span>🍽️ الشبع: لا يوجد مؤشر موحد</span><span>📈 GI: ${giLabel(d.gi)}</span></div><label class="skip-line"><input type="checkbox" ${c.skip?'checked':''} onchange="setChoice('${key}',${s},'skip',this.checked)"> مفيش — تخطي المجموعة</label></div>`;
+   const options=all.map(o=>{const x=itemInfo(o.g,o.i);return `<option value="${o.g}:${o.i}" ${o.g===c.g&&o.i===c.i?'selected':''}>${x.emoji} ${escapeHtml(x.name)} — ${x.base} ${x.unit}</option>`}).join('');
+   return `<div class="meal-slot"><b>${it.emoji} ${escapeHtml(SUBS[c.g].title)} — اختيار واحد</b><label class="food-dropdown-label">الصنف والبدائل</label><select class="food-dropdown" aria-label="اختيار الصنف" onchange="setChoice('${key}',${s},'item',this.value);renderMeals()">${options}</select><label>الكمية الفعلية (${it.unit})</label><input type="number" min="0.1" step="any" value="${c.qty}" onchange="setChoice('${key}',${s},'qty',this.value)"><div class="nutrition-grid"><span>🔥 ${d.known===false?'السعرات: غير متاحة':Math.round(v.cal)+' kcal'}</span><span>🥩 بروتين ${d.known===false?'غير متاح':v.protein.toFixed(1)+' جم'}</span><span>🍚 كارب ${d.known===false?'غير متاح':v.carbs.toFixed(1)+' جم'}</span><span>🥑 دهون ${d.known===false?'غير متاح':v.healthyFat.toFixed(1)+' جم'}</span><span>🍽️ الشبع: لا يوجد مؤشر موحد</span><span>📈 GI: ${giLabel(d.gi)}</span></div><label class="skip-line"><input type="checkbox" ${c.skip?'checked':''} onchange="setChoice('${key}',${s},'skip',this.checked)"> مفيش — تخطي المجموعة</label></div>`;
   }).join('');
   const water=m.id==='b'?waterRow('b','💧 مياه الفطار',500):m.id==='l'?waterRow('l','💧 مياه الغداء',500):waterRow('d','💧 مياه العشاء',500);
   return `<div class="meal"><h3>${m.time} · ${m.name}</h3>${slots}<p>${m.extra}</p><div class="actions"><button onclick="logMeal('${m.id}')">➕ إضافة ${m.name}</button></div>${water}</div>`;
