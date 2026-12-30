@@ -1,5 +1,5 @@
-My Diet V7
-Upload index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png and README.txt to the same GitHub Pages folder (the tests folder is optional).
+My Diet V8
+Upload subs.js, index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png and README.txt to the same GitHub Pages folder (the tests folder is optional).
 Before updating: Settings > Export JSON. Do not clear browser storage. Data key stays mydiet-v1.
 Fixed: food log crash, clear-workouts button, UTC dates, olive oil default, units, HTML injection, corrupted-data overwrite, silent loss of unsaved sets.
 Added: carb/fat goals, edit food, repeat yesterday, delete one measurement, last/max weight per exercise, saved workout draft, weight chart, Arabic search, icons, network-first offline.

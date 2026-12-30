@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e"><meta name="description" content="My Diet - تغذية وتمارين ومتابعة تقدمك">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<title>My Diet V7 | نظامي الغذائي</title>
+<title>My Diet V8 | نظامي الغذائي</title>
 <style>
 :root{--bg:#f3f7f6;--card:#fff;--ink:#172523;--muted:#687a76;--brand:#0f766e;--soft:#def3ee;--line:#e2ebe7;--warn:#fff5df;--shadow:0 5px 20px #153c3210}
 :root.dark{--bg:#101917;--card:#192522;--ink:#edf7f3;--muted:#a6b8b1;--brand:#42b8a6;--soft:#203c36;--line:#2a3b35;--warn:#44351b;--shadow:0 5px 20px #0003}
@@ -39,13 +39,7 @@ footer{text-align:center;color:var(--muted);font-size:10px;margin:20px 0}
 <div class="muted" style="margin-top:10px">الدهون الصحية</div><div class="progress"><span id="healthyFatBar"></span></div><div class="muted" id="healthyFatText">0 جم</div>
 </section>
 <section class="section"><div class="head"><h2>🍽️ خطة الوجبات المقترحة</h2><span class="tag">نموذج قابل للتعديل</span></div>
-<div class="card">
-<div class="meal"><div class="emoji">🍳</div><div><h3>11:00 صباحًا · الفطار</h3><p>بيضتان كاملتان + 150 جم بياض بيض + توست حبوب كاملة + خضار + فاكهة.</p></div></div>
-<div class="meal"><div class="emoji">🍗</div><div><h3>3:00 عصرًا · الغداء</h3><p>180–200 جم فراخ أو سمك + 150–180 جم أرز مطبوخ + سلطة + 10 جم زيت زيتون.</p></div></div>
-<div class="meal"><div class="emoji">🥣</div><div><h3>6:30 مساءً · سناك</h3><p>200 جم زبادي عالي البروتين + 15 جم مكسرات.</p></div></div>
-<div class="meal"><div class="emoji">🐟</div><div><h3>9:00 مساءً · العشاء</h3><p>180 جم سمك أو بديل بروتين + 200 جم بطاطس + خضار مطبوخ.</p></div></div>
-<div class="actions"><button onclick="showPage('food')">➕ سجّل أكلك</button><button class="secondary" onclick="showPage('coach')">🧠 حلّل يومي</button></div>
-</div></section>
+<div class="card"><div id="mealPlan"></div><p class="muted">×1 = حصة واحدة من الجدول. المصدر: جداول Fakhry Darwish.</p><div class="actions"><button class="secondary" onclick="showPage('food')">➕ سجّل أكل تاني</button></div></div></section>
 <section class="notice section">⚠️ الخطة والاحتياجات تقديرية. أدخل الأوزان الفعلية وراجع ملصق المنتجات؛ لا تعتبر اقتراحات التطبيق بديلًا عن الطبيب أو أخصائي التغذية.</section>
 </div>
 
@@ -60,7 +54,7 @@ footer{text-align:center;color:var(--muted);font-size:10px;margin:20px 0}
 <div class="actions"><button onclick="addFood()">إضافة لليوم</button></div>
 </section>
 <section class="card section"><div class="head"><h2>📋 أكل اليوم</h2><button class="ghost" onclick="clearFoodToday()">مسح اليوم</button></div><div id="foodLog" class="muted"></div><div class="actions"><button class="secondary" onclick="repeatYesterday()">↻ كرر أكل امبارح</button></div></section>
-<section class="card section"><h2>🔄 بدائل غذائية</h2><div class="row foodrow"><span>بروتين: فراخ / سمك / جمبري / لحمة قليلة الدهون / تونة</span><span class="tag">نوّع المصادر</span></div><div class="row foodrow"><span>نشويات: أرز / بطاطس / برغل / توست حبوب كاملة</span><span class="tag">احسب الوزن</span></div><div class="row foodrow"><span>سناك: زبادي عالي البروتين / جبنة قريش / مكسرات</span><span class="tag">راجع الملصق</span></div></section>
+
 </div>
 
 <div id="progress" class="page">
@@ -120,6 +114,7 @@ footer{text-align:center;color:var(--muted);font-size:10px;margin:20px 0}
 <button data-page="coach" onclick="showPage('coach',this)"><span>🧠</span>المساعد</button>
 <button data-page="settings" onclick="showPage('settings',this)"><span>⚙️</span>الإعدادات</button>
 </nav>
+<script src="subs.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -189,7 +184,7 @@ let m=state.measures.length?state.measures.slice().sort((a,b)=>b.date.localeComp
 $("history").innerHTML=state.measures.length?state.measures.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="row foodrow"><span>${x.date}</span><b>${x.weight} كجم · ${x.waist||"—"} سم · دهون ${x.bodyFat||"—"}% · عضل ${x.muscle||"—"}</b><button class="danger" onclick="removeMeasure(${state.measures.indexOf(x)})">حذف</button></div>`).join(""):'<div class="empty">لا توجد قياسات مسجلة بعد.</div>';
 $("foodLog").innerHTML=dayFoods().length?dayFoods().map((x,i)=>`<div class="row foodrow"><span>${x.name} · ${x.qty} ${x.unit||"جم"} <small class="muted">(${x.meal||""})</small><br><small class="muted">${Math.round(x.cal)} kcal · P ${x.protein.toFixed(1)} · C ${x.carbs.toFixed(1)} · F ${x.healthyFat.toFixed(1)}</small></span><span style="white-space:nowrap"><button class="secondary" onclick="editFood('${x.id}')">تعديل</button> <button class="danger" onclick="removeFood('${x.id}')">حذف</button></span></div>`).join(""):'<div class="empty">لم تسجل طعامًا اليوم.</div>';
 $("workoutHistory").innerHTML=state.workouts.length?state.workouts.slice().reverse().map(x=>`<div class="card section"><div class="head"><b>${escapeHtml(x.type)} · ${x.date}</b><button class="danger" onclick="removeWorkout('${x.id}')">حذف</button></div><div class="muted">${x.duration||0} دقيقة</div>${Array.isArray(x.exercises)?x.exercises.map(e=>`<div style="margin-top:8px"><b>🏋️ ${escapeHtml(e.name)}</b>${e.sets.map((s,j)=>`<div class="muted">Set ${j+1}: ${s.reps} عدة × ${s.weight} kg</div>`).join("")}</div>`).join(""):`<div class="muted">${escapeHtml(x.notes||"سجل قديم بدون تفاصيل Sets")}</div>`}${x.notes&&Array.isArray(x.exercises)?`<div class="muted">ملاحظات: ${escapeHtml(x.notes)}</div>`:""}</div>`).join(""):'<div class="empty">لا توجد حصص مسجلة بعد.</div>';
-document.documentElement.classList.toggle("dark",state.theme==="dark");$("offlineStatus").textContent=navigator.onLine?"🟢 متصل بالإنترنت · الملفات المحفوظة مؤقتًا متاحة دون اتصال بعد تحميلها":"📴 غير متصل · التطبيق يعمل بالبيانات المحفوظة محليًا";renderInsights();
+document.documentElement.classList.toggle("dark",state.theme==="dark");$("offlineStatus").textContent=navigator.onLine?"🟢 متصل بالإنترنت · الملفات المحفوظة مؤقتًا متاحة دون اتصال بعد تحميلها":"📴 غير متصل · التطبيق يعمل بالبيانات المحفوظة محليًا";renderInsights();renderMeals();
 }
 renderInsights();
 const norm=t=>t.replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[\u064B-\u0652]/g,"");
