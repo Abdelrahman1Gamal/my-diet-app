@@ -11,3 +11,5 @@ My Diet V13 — standard plan update
 Before updating, export a JSON backup in Settings. Replace the files on GitHub Pages with these files, keeping their names. Do not clear browser storage.
 
 V13 update: Standard lunch basmati rice portion is 150 g cooked rice (replacing 6 tablespoons). Nutrition is an approximate cooked-rice estimate and varies by preparation.
+
+V14: redesigned meal plan as a single vertical mobile-first column, with clearer primary/alternative choices, quantity input, and compact nutrition cards.

@@ -47,7 +47,32 @@ footer{text-align:center;color:var(--muted);font-size:10px;margin:20px 0}
 .nutrition-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}
 .nutrition-grid span{font-size:11px;padding:7px;background:var(--soft);border-radius:8px}
 .skip-line{display:flex;align-items:center;gap:8px}
-</style></head>
+</style>
+<style>
+/* V14 mobile-first meal-plan layout */
+#mealPlan{display:flex!important;flex-direction:column!important;gap:14px!important;width:100%;min-width:0;overflow:visible}
+#mealPlan .meal-v14{display:block!important;width:100%!important;max-width:100%;min-width:0;box-sizing:border-box;margin:0!important;padding:14px!important;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+#mealPlan .meal-v14-head{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+#mealPlan .meal-v14-head h3{font-size:19px;margin:0}
+#mealPlan .meal-v14-head span,.choice-caption{font-size:12px;color:var(--muted)}
+#mealPlan .meal-slot-v14{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:12px;border-radius:13px;background:var(--card);border:1px solid var(--line)}
+#mealPlan .slot-title{font-weight:800;font-size:15px;margin-bottom:4px}
+#mealPlan .food-option{width:100%;box-sizing:border-box;min-height:54px;display:flex;align-items:center;margin:7px 0;padding:10px 12px;gap:10px}
+#mealPlan .food-option input{flex:0 0 auto;width:18px;height:18px}
+#mealPlan .food-option-main{flex:1;min-width:0;line-height:1.5}
+#mealPlan .food-option-main b{font-size:13px}
+#mealPlan .food-option-main small{font-size:11px}
+#mealPlan .qty-wrap{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+#mealPlan .qty-wrap input{width:100%;max-width:none;box-sizing:border-box;min-height:44px}
+#mealPlan .nutrition-grid-v14{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mealPlan .nutrition-grid-v14 span{display:block;min-width:0;line-height:1.55;padding:10px;font-size:12px}
+#mealPlan .nutrition-grid-v14 b{font-size:13px}
+#mealPlan .skip-line{margin-top:10px;padding:8px 0}
+#mealPlan .meal-extra{margin:8px 2px 12px}
+#mealPlan .actions button{width:100%;min-height:46px}
+@media(min-width:700px){#mealPlan .meal-v14{padding:18px!important}#mealPlan .meal-slot-v14{padding:14px}}
+</style>
+</head>
 <body>
 <header><div class="wrap"><div class="top"><div><div class="brand">🥗 My Diet</div><div class="sub" id="hello">نظامك الغذائي ومتابعة تقدمك</div></div><div class="pill">📴 Offline Ready</div></div><div style="margin-top:17px"><div class="sub">السعرات المتبقية اليوم</div><div style="font-size:30px;font-weight:850"><span id="remainingTop">2000</span> <small style="font-size:13px">kcal</small></div><div class="sub" id="todayLabel"></div></div></div></header>
 <main class="wrap">
@@ -342,15 +367,30 @@ function renderWaterSummary(){
 }
 function renderMeals(){
  const host=$("mealPlan");if(!host)return;
- host.innerHTML=MEALS.map(m=>`<div class="meal"><h3>${m.time} · ${m.name}</h3>${m.slots.map((sl,s)=>{
- const key=m.id+s,c=choiceOf(key,sl),all=sl[0].flatMap(g=>SUBS[g].items.map((_,i)=>({g,i}))),it=itemInfo(c.g,c.i),v=valuesOf(c.g,c.i,c.qty),d=guideOf(it.name);
- return `<div class="meal-slot"><b>اختار صنف واحد فقط</b>${all.map(o=>{const x=itemInfo(o.g,o.i),selected=o.g===c.g&&o.i===c.i,gd=guideOf(x.name);return `<label class="food-option ${selected?"selected":""}"><input type="radio" name="slot-${key}" value="${o.g}:${o.i}" ${selected?"checked":""} onchange="setChoice('${key}',${s},'item',this.value)"><span class="food-option-main">${x.emoji} <b>${escapeHtml(x.name)}</b><small>الكمية الأساسية: ${x.base} ${x.unit}</small></span></label>`}).join("")}
- <label>الكمية الفعلية (${it.unit})</label><input type="number" min="0.1" step="any" value="${c.qty}" onchange="setChoice('${key}',${s},'qty',this.value)">
- <div class="nutrition-grid"><span>🔥 ${Math.round(v.cal)} kcal</span><span>🥩 ${v.protein.toFixed(1)} جم بروتين</span><span>🍚 ${v.carbs.toFixed(1)} جم كارب</span><span>🥑 ${v.healthyFat.toFixed(1)} جم دهون</span><span>🍽️ الشبع: ${satietyLabel(d.s)}</span><span>📈 GI: ${giLabel(d.gi)}</span></div>
- <label class="skip-line"><input type="checkbox" ${c.skip?"checked":""} onchange="setChoice('${key}',${s},'skip',this.checked)"> مفيش — تخطي المجموعة</label></div>`;
- }).join("")}<p>${m.extra}</p><div class="actions"><button onclick="logMeal('${m.id}')">➕ إضافة ${m.name}</button></div>
- ${m.id==="b"?waterRow("b","💧 مياه الفطار",500):m.id==="l"?waterRow("l","💧 مياه الغداء",500):m.id==="d"?waterRow("d","💧 مياه العشاء",500):""}
- </div>`).join("")+renderWaterSummary();
+ host.innerHTML=MEALS.map(m=>`<section class="meal meal-v14">
+  <div class="meal-v14-head"><h3>${m.time} · ${m.name}</h3><span>🍽️ اختار صنفًا واحدًا من كل مجموعة</span></div>
+  ${m.slots.map((sl,s)=>{
+   const key=m.id+s,c=choiceOf(key,sl),all=sl[0].flatMap(g=>SUBS[g].items.map((_,i)=>({g,i}))),it=itemInfo(c.g,c.i),v=valuesOf(c.g,c.i,c.qty),d=guideOf(it.name);
+   return `<section class="meal-slot meal-slot-v14">
+    <div class="slot-title">${escapeHtml(SUBS[sl[0][0]].title)}</div>
+    <div class="choice-caption">الأساسي والبدائل — اختيار واحد فقط</div>
+    ${all.map((o,idx)=>{const x=itemInfo(o.g,o.i),selected=o.g===c.g&&o.i===c.i;return `<label class="food-option ${selected?"selected":""}"><input type="radio" name="slot-${key}" value="${o.g}:${o.i}" ${selected?"checked":""} onchange="setChoice('${key}',${s},'item',this.value)"><span class="food-option-main"><b>${idx===0?"⭐ الأساسي":"↳ "+(x.emoji+" "+escapeHtml(x.name))}</b>${idx===0?`<span>${x.emoji} ${escapeHtml(x.name)}</span>`:""}<small>الكمية الأساسية: ${x.base} ${x.unit}</small></span></label>`}).join("")}
+    <div class="qty-wrap"><label>⚖️ الكمية الفعلية (${it.unit})</label><input type="number" min="0.1" step="any" value="${c.qty}" onchange="setChoice('${key}',${s},'qty',this.value)"></div>
+    <div class="nutrition-grid nutrition-grid-v14">
+      <span>🔥 السعرات<br><b>${Math.round(v.cal)} kcal</b></span>
+      <span>🥩 البروتين<br><b>${v.protein.toFixed(1)} جم</b></span>
+      <span>🍚 الكارب<br><b>${v.carbs.toFixed(1)} جم</b></span>
+      <span>🥑 الدهون<br><b>${v.healthyFat.toFixed(1)} جم</b></span>
+      <span>🍽️ الشبع<br><b>${satietyLabel(d.s)}</b></span>
+      <span>📈 GI<br><b>${giLabel(d.gi)}</b></span>
+    </div>
+    <label class="skip-line"><input type="checkbox" ${c.skip?"checked":""} onchange="setChoice('${key}',${s},'skip',this.checked)"> مفيش — تخطي المجموعة</label>
+   </section>`;
+  }).join("")}
+  <p class="meal-extra">${m.extra}</p>
+  <div class="actions"><button onclick="logMeal('${m.id}')">➕ إضافة ${m.name}</button></div>
+  ${m.id==="b"?waterRow("b","💧 مياه الفطار",500):m.id==="l"?waterRow("l","💧 مياه الغداء",500):m.id==="d"?waterRow("d","💧 مياه العشاء",500):""}
+ </section>`).join("")+renderWaterSummary();
 }
 const _renderV12=render;
 render=function(){_renderV12();};
