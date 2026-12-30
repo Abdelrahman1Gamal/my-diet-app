@@ -15,3 +15,5 @@ V13 update: Standard lunch basmati rice portion is 150 g cooked rice (replacing 
 V14: redesigned meal plan as a single vertical mobile-first column, with clearer primary/alternative choices, quantity input, and compact nutrition cards.
 
 V16 fixes: restores all alternatives from the original Fakhry Darwish SUBS table for each matching meal group; exercise selection is now a visible checkbox list (not a dropdown) and updates on Push/Pull/Legs changes. Sets retain completion checkboxes with reps and weight.
+
+V17: exercise picker returned to a compact dropdown to save screen space. Push/Pull/Legs dynamically refresh the exercise list. Per-set completion checkboxes, reps and weights remain unchanged. Full meal alternatives from V16 are retained.
