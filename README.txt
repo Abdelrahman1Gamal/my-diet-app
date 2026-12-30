@@ -6,4 +6,7 @@ Added: carb/fat goals, edit food, repeat yesterday, delete one measurement, last
 Limits: reminders work only while the app is running. Food values are unchanged and not verified.
 Test: python3 tests/test.py  (needs Python + Playwright Chromium)
 \nAdded in V9: a separate daily 'actual food' panel showing each meal as registered/not registered and listing the items saved for that meal.\n
-V9.1 fix: refresh the actual-meal tracker immediately after a planned meal is logged.
+V10 update: refresh the actual-meal tracker immediately after a planned meal is logged.
+
+V9.2: Added per-item edit/delete controls in the actual-meal tracker and a guarded delete-all-items action per meal. The existing daily food log and storage key are preserved.
+\nV10: Added visible per-item edit/delete controls in the actual daily meal tracker, full-meal delete, confirmation before deleting, and automatic totals refresh after changes. Existing storage key mydiet-v1 is preserved.\n

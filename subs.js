@@ -28,9 +28,17 @@ function renderMealTracker(){
    const done=rows.length>0;
    return `<div class="meal-track">
      <div class="head"><h3>${emoji} ${name}</h3><span class="meal-status ${done?"done":"pending"}">${done?"✓ تم التسجيل":"لم يتم التسجيل"}</span></div>
-     ${done?`<ul>${rows.map(x=>`<li>${escapeHtml(x.name)} · ${x.qty} ${escapeHtml(x.unit||"حصة")}</li>`).join("")}</ul>`:`<div class="muted">لم تُسجّل هذه الوجبة اليوم بعد.</div>`}
+     ${done?`<ul>${rows.map(x=>`<li><div class="meal-item"><span>${escapeHtml(x.name)} · ${x.qty} ${escapeHtml(x.unit||"حصة")}</span><span class="meal-actions"><button class="secondary" onclick="editFood('${x.id}')">✏️ تعديل</button><button class="danger" onclick="removeFood('${x.id}')">🗑️ حذف</button></span></div></li>`).join("")}</ul><div class="actions"><button class="danger" onclick="removeMealLog('${id}')">حذف تسجيل ${name} بالكامل</button></div>`:`<div class="muted">لم تُسجّل هذه الوجبة اليوم بعد.</div>`}
    </div>`;
  }).join("");
+}
+function removeMealLog(plan){
+ const names={b:"الفطار",l:"الغداء",s:"السناك",d:"العشاء"};
+ const rows=state.foodLog.filter(x=>x.date===today()&&x.plan===plan);
+ if(!rows.length)return;
+ if(!confirm(`حذف كل الأصناف المسجلة في ${names[plan]} اليوم (${rows.length} صنف)؟`))return;
+ state.foodLog=state.foodLog.filter(x=>!(x.date===today()&&x.plan===plan));
+ persist();
 }
 
 function renderMeals(){$("mealPlan").innerHTML=MEALS.map(m=>`<div class="meal"><div style="flex:1;min-width:0"><h3>${m.time} · ${m.name}</h3>${m.slots.map((sl,s)=>{const key=m.id+s,c=choiceOf(key,sl),v=valuesOf(SUBS[c.g].items[c.i]);return `<div style="display:flex;gap:6px;margin-top:6px"><select style="flex:1;min-width:0" onchange="setChoice('${key}',${s},'item',this.value)">${sl[0].map(g=>`<optgroup label="${SUBS[g].title}">${SUBS[g].items.map((it,i)=>`<option value="${g}:${i}" ${g===c.g&&i===c.i?"selected":""}>${it[0]} — ${it[1]}</option>`).join("")}</optgroup>`).join("")}</select><select style="width:76px" aria-label="عدد الحصص" onchange="setChoice('${key}',${s},'n',this.value)">${[.5,1,1.5,2,2.5,3].map(n=>`<option value="${n}" ${n===c.n?"selected":""}>×${n}</option>`).join("")}</select></div><p>${v?"≈ "+Math.round(v.cal*c.n)+" kcal · بروتين "+Math.round(v.protein*c.n)+" جم":"⚠️ بدون قيم غذائية"}</p>`}).join("")}<p>${m.extra}</p><div class="actions"><button onclick="logMeal('${m.id}')">سجّل ${m.name}</button></div></div></div>`).join("")}

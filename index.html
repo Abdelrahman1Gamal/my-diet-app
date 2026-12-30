@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e"><meta name="description" content="My Diet - تغذية وتمارين ومتابعة تقدمك">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<title>My Diet V8 | نظامي الغذائي</title>
+<title>My Diet V9.2 | نظامي الغذائي</title>
 <style>
 :root{--bg:#f3f7f6;--card:#fff;--ink:#172523;--muted:#687a76;--brand:#0f766e;--soft:#def3ee;--line:#e2ebe7;--warn:#fff5df;--shadow:0 5px 20px #153c3210}
 :root.dark{--bg:#101917;--card:#192522;--ink:#edf7f3;--muted:#a6b8b1;--brand:#42b8a6;--soft:#203c36;--line:#2a3b35;--warn:#44351b;--shadow:0 5px 20px #0003}
@@ -27,6 +27,11 @@ footer{text-align:center;color:var(--muted);font-size:10px;margin:20px 0}
 .meal-track ul{margin:8px 0 0;padding-inline-start:22px}
 .meal-track li{margin:4px 0}
 .meal-track .muted{font-size:.86rem}
+
+.meal-item{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0}
+.meal-actions{display:flex;gap:6px;flex-wrap:wrap}
+.meal-actions button,.meal-track .actions button{font-size:.82rem;padding:7px 10px}
+.meal-track .actions{margin-top:10px}
 </style></head>
 <body>
 <header><div class="wrap"><div class="top"><div><div class="brand">🥗 My Diet</div><div class="sub" id="hello">نظامك الغذائي ومتابعة تقدمك</div></div><div class="pill">📴 Offline Ready</div></div><div style="margin-top:17px"><div class="sub">السعرات المتبقية اليوم</div><div style="font-size:30px;font-weight:850"><span id="remainingTop">2000</span> <small style="font-size:13px">kcal</small></div><div class="sub" id="todayLabel"></div></div></div></header>
@@ -114,7 +119,7 @@ footer{text-align:center;color:var(--muted);font-size:10px;margin:20px 0}
 <section class="card section"><h2>📴 العمل بدون إنترنت</h2><p class="muted" id="offlineStatus">يتم تجهيز حالة الاتصال...</p><div class="actions"><button class="ghost" onclick="location.reload()">إعادة تحميل التطبيق</button></div></section>
 <section class="notice section">🔒 البيانات محفوظة محليًا في هذا المتصفح والجهاز. لا توجد مزامنة سحابية أو تسجيل دخول في هذه النسخة. احتفظ بنسخة احتياطية بانتظام.</section>
 </div>
-<footer>My Diet · نسخة شخصية مطوّرة · بياناتك محلية</footer>
+<footer>My Diet · نسخة V10 الاحترافية · بياناتك محلية</footer>
 </main>
 <nav>
 <button class="active" data-page="home" onclick="showPage('home',this)"><span>🏠</span>الرئيسية</button>
@@ -202,7 +207,13 @@ const norm=t=>t.replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي"
 function renderFoods(){let q=($("foodSearch").value||"").trim(),cat=$("foodCategory").value;let list=foods.filter(f=>(cat==="الكل"||f.category===cat)&&norm(f.name).includes(norm(q)));$("foodChoices").innerHTML=list.length?list.map(f=>`<div class="row foodrow"><span><b>${f.emoji} ${f.name}</b><br><small class="muted">${f.category} · ${f.cal} kcal / ${f.per} ${f.unit} · بروتين ${f.protein} جم</small></span><button class="secondary" onclick="chooseFood('${f.name}')">اختيار</button></div>`).join(""):'<div class="empty">لا توجد نتائج.</div>'}
 function chooseFood(name){selectedFood=foods.find(f=>f.name===name);$("foodSearch").value=selectedFood.name;$("foodQtyLabel").textContent="الكمية ("+selectedFood.unit+")";$("foodQty").value=selectedFood.unit==="وحدة"||selectedFood.unit==="شريحة"?1:selectedFood.unit==="مل"?10:100;$("foodQty").focus()}
 function addFood(){if(!selectedFood){alert("اختار طعامًا من القائمة أولًا");return}let q=Number($("foodQty").value);if(!(q>0)){alert("اكتب كمية صحيحة");return}let f=selectedFood,k=q/f.per;state.foodLog.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date:today(),meal:$("foodMeal").value,name:f.name,emoji:f.emoji,category:f.category,unit:f.unit,qty:q,cal:f.cal*k,protein:f.protein*k,carbs:f.carbs*k,healthyFat:f.healthyFat*k});persist();alert("تمت إضافة الطعام")}
-function removeFood(id){state.foodLog=state.foodLog.filter(x=>x.id!==id);persist()}
+function removeFood(id){
+ const item=state.foodLog.find(x=>String(x.id)===String(id));
+ if(!item)return;
+ if(!confirm(`حذف "${item.name}" من سجل أكلك؟`))return;
+ state.foodLog=state.foodLog.filter(x=>String(x.id)!==String(id));
+ persist();
+}
 function clearFoodToday(){if(confirm("مسح كل طعام اليوم؟")){state.foodLog=state.foodLog.filter(x=>x.date!==today());persist()}}
 function saveSettings(){state.goal=Math.min(5000,Math.max(1000,Number($("settingsGoal").value)||2000));state.protein=Math.min(300,Math.max(40,Number($("settingsProtein").value)||150));state.carbs=Math.min(800,Math.max(20,num($("settingsCarbs").value)||250));state.fat=Math.min(250,Math.max(10,num($("settingsFat").value)||60));state.name=$("profileName").value.trim()||"ملفي الشخصي";persist();alert("تم حفظ الإعدادات")}
 function saveMeasure(){let w=Number($("weight").value);if(!(w>=20&&w<=400)){alert("اكتب وزنًا صحيحًا (20–400 كجم)");return}state.measures.push({weight:w,waist:Number($("waist").value)||"",bodyFat:Number($("bodyFat").value)||"",muscle:Number($("muscle").value)||"",date:$("date").value||today()});persist();["weight","waist","bodyFat","muscle"].forEach(id=>$(id).value="");alert("تم حفظ القياس")}
@@ -211,7 +222,18 @@ function saveWorkout(){let duration=Number($("workoutDuration").value);if(!(dura
 function removeWorkout(id){if(confirm("حذف الحصة دي؟")){state.workouts=state.workouts.filter(x=>x.id!==id);persist()}}
 function clearWorkouts(){if(confirm("مسح كل سجل التمارين؟")){state.workouts=[];persist()}}
 function removeMeasure(i){if(confirm("حذف القياس ده؟")){state.measures.splice(i,1);persist()}}
-function editFood(id){const x=state.foodLog.find(f=>f.id===id);if(!x||!x.qty)return;const q=Number(prompt("الكمية الجديدة ("+(x.unit||"جم")+")",x.qty));if(!(q>0))return;const k=q/x.qty;for(const n of ["cal","protein","carbs","healthyFat"])x[n]*=k;x.qty=q;persist()}
+function editFood(id){
+ const x=state.foodLog.find(f=>String(f.id)===String(id));
+ if(!x||!x.qty)return;
+ const raw=prompt("اكتب الكمية الجديدة ("+(x.unit||"جم")+")",x.qty);
+ if(raw===null)return;
+ const q=Number(raw);
+ if(!(q>0&&Number.isFinite(q))){alert("اكتب كمية صحيحة أكبر من صفر");return}
+ const k=q/Number(x.qty);
+ for(const n of ["cal","protein","carbs","healthyFat"])x[n]=(Number(x[n])||0)*k;
+ x.qty=q;
+ persist();
+}
 function repeatYesterday(){const d=new Date();d.setDate(d.getDate()-1);const l=state.foodLog.filter(x=>x.date===ymd(d));if(!l.length){alert("مفيش أكل متسجل امبارح");return}if(!confirm(`إضافة ${l.length} صنف من امبارح؟`))return;l.forEach((x,i)=>state.foodLog.push({...x,id:Date.now()+"-"+i,date:today()}));persist()}
 function saveHabits(){const water=Number($("habitWater").value)||0,sleep=Number($("habitSleep").value)||0,steps=Number($("habitSteps").value)||0;if(water<0||water>20||sleep<0||sleep>24||steps<0||steps>100000){alert("راجع القيم المدخلة");return}state.dailyHabits=state.dailyHabits||{};state.dailyHabits[today()]={water,sleep,steps,note:$("habitNote").value.trim()};persist();alert("تم حفظ عادات اليوم")}
 function renderInsights(){const dates=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-(6-i));return ymd(d)});const daily=dates.map(date=>{const items=state.foodLog.filter(x=>x.date===date);return {date,cal:items.reduce((s,x)=>s+(Number(x.cal)||0),0),protein:items.reduce((s,x)=>s+(Number(x.protein)||0),0),has:items.length>0}});const logged=daily.filter(x=>x.has);$("weekCalories").textContent=logged.length?Math.round(logged.reduce((s,x)=>s+x.cal,0)/logged.length):"—";$("weekProtein").textContent=logged.length?Math.round(logged.reduce((s,x)=>s+x.protein,0)/logged.length):"—";const recent=state.workouts.filter(x=>dates.includes(x.date));$("weekWorkouts").textContent=recent.length;$("weekMinutes").textContent=recent.reduce((s,x)=>s+(Number(x.duration)||0),0);const max=Math.max(1,...daily.map(x=>x.cal));$("calorieChart").innerHTML=daily.map(x=>`<div class="chartcol"><div class="chartbar" title="${x.has?Math.round(x.cal)+' kcal':'لا يوجد تسجيل'}" style="height:${x.has?Math.max(3,x.cal/max*82):2}px;opacity:${x.has?1:.2}"></div><small>${new Date(x.date+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"short"})}</small></div>`).join("");const ms=(state.measures||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));const ws=ms.map(m=>num(m.weight)),lo=Math.min(...ws),span=(Math.max(...ws)-lo)||1;$("weightChart").innerHTML=ws.length>1?`<polyline fill="none" stroke="var(--brand)" stroke-width="2.5" points="${ws.map((w,i)=>(5+i*290/(ws.length-1))+","+(72-(w-lo)/span*64)).join(" ")}"/>`:"";if(ms.length>=2){const a=ms[0],b=ms[ms.length-1],diff=Number(b.weight)-Number(a.weight);$("weightTrend").textContent=`من ${a.date} إلى ${b.date}: ${diff>0?"زيادة":diff<0?"انخفاض":"ثبات"} ${Math.abs(diff).toFixed(1)} كجم. هذا وصف للتغير المسجل وليس حكمًا على سببه.`}else $("weightTrend").textContent="أضف قياسين على الأقل لعرض تغير الوزن.";const h=(state.dailyHabits||{})[today()]||{};$("habitDate").textContent=today();$("habitWater").value=h.water??"";$("habitSleep").value=h.sleep??"";$("habitSteps").value=h.steps??"";$("habitNote").value=h.note||"";$("habitSummary").textContent=h.water!==undefined?`المياه: ${h.water} لتر · النوم: ${h.sleep} ساعة · الخطوات: ${h.steps}`:"لم تسجل عادات اليوم بعد.";const totalSets=recent.reduce((s,w)=>s+(w.exercises||[]).reduce((q,e)=>q+(e.sets||[]).length,0),0);$("trainingInsights").textContent=recent.length?`سجلت ${recent.length} حصة، بإجمالي ${totalSets} مجموعة و${recent.reduce((s,w)=>s+(w.exercises||[]).length,0)} تمرين خلال آخر 7 أيام.`:"لا توجد حصص مسجلة خلال آخر 7 أيام."}
