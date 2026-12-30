@@ -1,10 +1,22 @@
 {
-  "name": "My Diet V6",
+  "name": "My Diet V7",
   "short_name": "My Diet",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f3f7f6",
   "theme_color": "#0f766e",
   "lang": "ar",
-  "dir": "rtl"
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
