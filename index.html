@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e"><meta name="description" content="My Diet - تغذية وتمارين ومتابعة تقدمك">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<title>My Diet V9.2 | نظامي الغذائي</title>
+<title>My Diet V15 | نظامي الغذائي</title>
 <style>
 :root{--bg:#f3f7f6;--card:#fff;--ink:#172523;--muted:#687a76;--brand:#0f766e;--soft:#def3ee;--line:#e2ebe7;--warn:#fff5df;--shadow:0 5px 20px #153c3210}
 :root.dark{--bg:#101917;--card:#192522;--ink:#edf7f3;--muted:#a6b8b1;--brand:#42b8a6;--soft:#203c36;--line:#2a3b35;--warn:#44351b;--shadow:0 5px 20px #0003}
@@ -72,6 +72,26 @@ footer{text-align:center;color:var(--muted);font-size:10px;margin:20px 0}
 #mealPlan .actions button{width:100%;min-height:46px}
 @media(min-width:700px){#mealPlan .meal-v14{padding:18px!important}#mealPlan .meal-slot-v14{padding:14px}}
 </style>
+
+<style>
+/* V15: enforce vertical meal layout even inside narrow mobile containers */
+section.section:has(> .head h2) #mealPlan,
+#mealPlan{display:flex!important;flex-flow:column nowrap!important;align-items:stretch!important;justify-content:flex-start!important;grid-template-columns:1fr!important;columns:1!important;gap:14px!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important}
+#mealPlan>.meal,#mealPlan>.meal-v14{display:block!important;float:none!important;position:relative!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;margin:0!important}
+#mealPlan .meal-slot,#mealPlan .meal-slot-v14{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+#mealPlan .food-option{display:flex!important;width:100%!important;box-sizing:border-box!important}
+.set-check-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;margin:6px 0;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.set-check-row label{display:flex;align-items:center;gap:9px;flex:1;min-width:0;cursor:pointer}
+.set-check-row input[type=checkbox]{width:19px;height:19px;accent-color:var(--brand);flex:0 0 auto}
+.set-check-row.set-done{background:var(--soft);border-color:var(--brand)}
+.set-check-row.set-done label{opacity:.78;text-decoration:line-through}
+#workoutType{width:100%;min-height:44px}
+@media(max-width:619px){
+ #mealPlan{display:flex!important;flex-direction:column!important}
+ #mealPlan>.meal{width:100%!important}
+ #mealPlan .nutrition-grid-v14{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
 </head>
 <body>
 <header><div class="wrap"><div class="top"><div><div class="brand">🥗 My Diet</div><div class="sub" id="hello">نظامك الغذائي ومتابعة تقدمك</div></div><div class="pill">📴 Offline Ready</div></div><div style="margin-top:17px"><div class="sub">السعرات المتبقية اليوم</div><div style="font-size:30px;font-weight:850"><span id="remainingTop">2000</span> <small style="font-size:13px">kcal</small></div><div class="sub" id="todayLabel"></div></div></div></header>
@@ -119,7 +139,7 @@ footer{text-align:center;color:var(--muted);font-size:10px;margin:20px 0}
 </div>
 
 <div id="workout" class="page">
-<section class="card section"><h2>🏋️ تسجيل حصة التمرين</h2><div class="formgrid"><div><label>نوع اليوم</label><select id="workoutType"><option>Push</option><option>Pull</option><option>Legs</option><option>Upper Body</option><option>Lower Body</option><option>Full Body</option><option>Cardio</option><option>راحة / مشي</option></select></div><div><label>المدة (دقيقة)</label><input id="workoutDuration" type="number" min="1" value="60"></div></div>
+<section class="card section"><h2>🏋️ تسجيل حصة التمرين</h2><div class="formgrid"><div><label>نوع اليوم</label><select id="workoutType" onchange="refreshExerciseOptions()"><option>Push</option><option>Pull</option><option>Legs</option><option>Upper Body</option><option>Lower Body</option><option>Full Body</option><option>Cardio</option><option>راحة / مشي</option></select></div><div><label>المدة (دقيقة)</label><input id="workoutDuration" type="number" min="1" value="60"></div></div>
 <div class="notice" style="margin:12px 0">اختار الجهاز أو التمرين، وسجّل كل Set بعدد العدات والوزن. تقدر تضيف أكثر من تمرين في نفس الحصة.</div>
 <label>الجهاز / التمرين</label><select id="exerciseSelect" onchange="exerciseChanged()"></select><div id="lastPerf" class="muted"></div><label>أو اكتب اسم جهاز غير موجود</label><input id="customExercise" oninput="showLast()" placeholder="مثال: جهاز Chest Press الجديد">
 <div class="formgrid"><div><label>العدات (Reps)</label><input id="setReps" type="number" min="1" value="10"></div><div><label>الوزن (kg)</label><input id="setWeight" type="number" min="0" step="0.5" value="20"></div></div>
@@ -236,11 +256,13 @@ let {w:workoutDraft,p:pendingSets}=readDraft();
 function refreshExerciseOptions(){const items=exerciseLibrary[$("workoutType").value]||exerciseLibrary["Full Body"];$("exerciseSelect").innerHTML=items.map(x=>`<option value="${x}">${exerciseEmoji(x)} ${x}</option>`).join("");showLast()}
 function exerciseChanged(){$("customExercise").value="";showLast()}
 function showLast(){const n=$("customExercise").value.trim()||$("exerciseSelect").value;let last=null,max=0;for(const w of state.workouts)for(const e of w.exercises||[])if(e.name===n){last={d:w.date,s:e.sets};for(const x of e.sets)max=Math.max(max,num(x.weight))}$("lastPerf").textContent=last?`آخر مرة (${last.d}): ${last.s.map(x=>x.reps+"×"+x.weight).join(" ، ")} kg · أعلى وزن ${max} kg`:"مفيش تسجيل سابق للتمرين ده."}
-function addWorkoutSet(){let reps=Number($("setReps").value),weight=Number($("setWeight").value);if(!(reps>0)||!Number.isFinite(weight)||weight<0){alert("راجع عدد العدات والوزن");return}pendingSets.push({reps,weight});renderPendingSets();}
-function renderPendingSets(){$("currentSets").innerHTML=pendingSets.length?pendingSets.map((s,i)=>`<div class="row foodrow"><span><b>Set ${i+1}</b> · ${s.reps} عدة · ${s.weight} kg</span><button class="danger" onclick="removePendingSet(${i})">حذف</button></div>`).join(""):"لم تضف Sets بعد.";saveDraft();}
+function addWorkoutSet(){let reps=Number($("setReps").value),weight=Number($("setWeight").value);if(!(reps>0)||!Number.isFinite(weight)||weight<0){alert("راجع عدد العدات والوزن");return}pendingSets.push({reps,weight,done:false});renderPendingSets();}
+function togglePendingSet(i,checked){pendingSets[i].done=checked;renderPendingSets();}
+function renderPendingSets(){$("currentSets").innerHTML=pendingSets.length?pendingSets.map((s,i)=>`<div class="set-check-row ${s.done?"set-done":""}"><label><input type="checkbox" ${s.done?"checked":""} onchange="togglePendingSet(${i},this.checked)"><b>Set ${i+1}</b> · ${s.reps} عدة × ${s.weight} kg</label><button class="danger" onclick="removePendingSet(${i})">حذف</button></div>`).join(""):"لم تضف Sets بعد.";saveDraft();}
 function removePendingSet(i){pendingSets.splice(i,1);renderPendingSets();}
 function addExerciseToSession(){let name=$("customExercise").value.trim()||$("exerciseSelect").value;if(!name){alert("اختار الجهاز أو اكتب اسمه");return}if(!pendingSets.length){alert("أضف Set واحد على الأقل");return}workoutDraft.push({name,sets:pendingSets.map(s=>({...s}))});pendingSets=[];$("customExercise").value="";renderPendingSets();renderDraftExercises();}
-function renderDraftExercises(){$("sessionExercises").innerHTML=workoutDraft.length?workoutDraft.map((e,i)=>`<div class="card section"><div class="head"><b>${exerciseEmoji(e.name)} ${escapeHtml(e.name)}</b><button class="danger" onclick="removeDraftExercise(${i})">حذف</button></div>${e.sets.map((s,j)=>`<div class="muted">Set ${j+1}: ${s.reps} عدة × ${s.weight} kg</div>`).join("")}</div>`).join(""):'<div class="empty">لم تضف تمارين للحصة حتى الآن.</div>';saveDraft();}
+function toggleExerciseSet(ei,si,checked){workoutDraft[ei].sets[si].done=checked;renderDraftExercises();}
+function renderDraftExercises(){$("sessionExercises").innerHTML=workoutDraft.length?workoutDraft.map((e,i)=>`<div class="card section"><div class="head"><b>${exerciseEmoji(e.name)} ${escapeHtml(e.name)}</b><button class="danger" onclick="removeDraftExercise(${i})">حذف</button></div>${e.sets.map((s,j)=>`<div class="set-check-row ${s.done?"set-done":""}"><label><input type="checkbox" ${s.done?"checked":""} onchange="toggleExerciseSet(${i},${j},this.checked)"><b>Set ${j+1}</b> · ${s.reps} عدة × ${s.weight} kg</label></div>`).join("")}</div>`).join(""):'<div class="empty">لم تضف تمارين للحصة حتى الآن.</div>';saveDraft();}
 function removeDraftExercise(i){workoutDraft.splice(i,1);renderDraftExercises();}
 function clearWorkoutDraft(){workoutDraft=[];pendingSets=[];$("workoutNotes").value="";renderPendingSets();renderDraftExercises();}
 function render(){let t=totals();$("hello").textContent=state.name+" · نظامك الغذائي ومتابعة تقدمك";$("todayLabel").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"});$("remainingTop").textContent=(t.cal>state.goal?"تجاوزت "+Math.round(t.cal-state.goal):Math.round(state.goal-t.cal));$("calConsumed").textContent=Math.round(t.cal);$("proteinConsumed").textContent=Math.round(t.protein);$("proteinGoalLabel").textContent="جم اليوم";$("carbsConsumed").textContent=Math.round(t.carbs);$("healthyFatConsumed").textContent=Math.round(t.healthyFat);$("calBar").style.width=Math.min(100,t.cal/state.goal*100)+"%";$("proteinBar").style.width=Math.min(100,t.protein/state.protein*100)+"%";$("calText").textContent=Math.round(t.cal)+" من "+state.goal+" kcal";$("proteinText").textContent=Math.round(t.protein)+" جم";$("carbsBar").style.width=Math.min(100,t.carbs/state.carbs*100)+"%";$("carbsText").textContent=Math.round(t.carbs)+" جم";$("healthyFatBar").style.width=Math.min(100,t.healthyFat/state.fat*100)+"%";$("healthyFatText").textContent=Math.round(t.healthyFat)+" جم";$("settingsGoal").value=state.goal;$("settingsProtein").value=state.protein;$("profileName").value=state.name;$("settingsCarbs").value=state.carbs;$("settingsFat").value=state.fat;
