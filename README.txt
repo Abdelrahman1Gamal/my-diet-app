@@ -1,11 +1,13 @@
-My Diet V11 — النسخة المصححة
+My Diet V13 — standard plan update
+- Primary plan from the user's supplied nutrition sheet.
+- Breakfast: 2 eggs, 3 tablespoons fava beans, 2 brown toasts, 1 tablespoon olive oil, 1 banana, 5 almonds.
+- Lunch: 6 tablespoons basmati rice, 200 g chicken OR fish, sauteed vegetables, 1 tablespoon olive oil.
+- Third meal: 180 g tuna OR 180 g Greek yogurt, 1 apple, 7 almonds.
+- One selection per slot; actual quantity can be edited in the displayed natural unit.
+- Meal water checkboxes are synchronized with the daily water tracker.
+- GI is labeled approximate where a value is available. Satiety is not given a fabricated score because there is no single reliable universal food satiety index.
+- Unknown nutrition values remain marked unavailable where exact preparation/brand/portion data was not supplied.
+- Existing localStorage key mydiet-v1 and previous logs are preserved.
+Before updating, export a JSON backup in Settings. Replace the files on GitHub Pages with these files, keeping their names. Do not clear browser storage.
 
-- خطة الوجبات المقترحة: فطار وغداء وسناك وعشاء بمواعيدها ومجموعاتها وحصصها.
-- اختيار الصنف الأساسي أو بديل واحد، مع إظهار الإيموجي والوزن المرجعي.
-- الكمية الافتراضية محسوبة من حصص الخطة المقترحة، ويمكن تعديل الوزن الفعلي.
-- خيار مفيش لتخطي المجموعة.
-- إزالة الدوال القديمة المتعارضة التي كانت تعيد واجهة المضاعفات.
-- الحفاظ على localStorage key: mydiet-v1 وسجلات الطعام والقياسات والتمارين.
-- الحفاظ على وظائف تعديل/حذف عناصر سجل الوجبات وحذف الوجبة.
-
-التحديث: صدّر JSON من إعدادات التطبيق أولًا، ثم استبدل الملفات السبعة في GitHub Pages واعمل Commit. لا تمسح بيانات المتصفح.
+V13 update: Standard lunch basmati rice portion is 150 g cooked rice (replacing 6 tablespoons). Nutrition is an approximate cooked-rice estimate and varies by preparation.

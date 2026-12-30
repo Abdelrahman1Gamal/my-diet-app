@@ -94,7 +94,7 @@ function choiceOf(key,slot){
 }
 function setChoice(key,s,prop,v){
  const m=MEALS.find(x=>key.startsWith(x.id)),slot=m.slots[s],c=choiceOf(key,slot);
- if(prop==="item"){const [g,i]=v.split(":");c.g=g;c.i=Number(i);c.qty=itemInfo(c.g,c.i).base*(Number(slot[1])||1);c.skip=false}
+ if(prop==="item"){const [g,i]=v.split(":");c.g=g;c.i=Number(i);c.qty=itemInfo(c.g,c.i).base;c.skip=false}
  if(prop==="qty"){c.qty=Math.max(0.01,Number(v)||itemInfo(c.g,c.i).base);c.skip=false}
  if(prop==="skip"){c.skip=!!v}
  state.choices={...state.choices,[key]:c};persist();
@@ -161,3 +161,5 @@ function removeMealLog(plan){
  persist();
 }
 
+function renderMeals(){$("mealPlan").innerHTML=MEALS.map(m=>`<div class="meal"><div style="flex:1;min-width:0"><h3>${m.time} · ${m.name}</h3>${m.slots.map((sl,s)=>{const key=m.id+s,c=choiceOf(key,sl),v=valuesOf(SUBS[c.g].items[c.i]);return `<div style="display:flex;gap:6px;margin-top:6px"><select style="flex:1;min-width:0" onchange="setChoice('${key}',${s},'item',this.value)">${sl[0].map(g=>`<optgroup label="${SUBS[g].title}">${SUBS[g].items.map((it,i)=>`<option value="${g}:${i}" ${g===c.g&&i===c.i?"selected":""}>${it[0]} — ${it[1]}</option>`).join("")}</optgroup>`).join("")}</select><select style="width:76px" aria-label="عدد الحصص" onchange="setChoice('${key}',${s},'n',this.value)">${[.5,1,1.5,2,2.5,3].map(n=>`<option value="${n}" ${n===c.n?"selected":""}>×${n}</option>`).join("")}</select></div><p>${v?"≈ "+Math.round(v.cal*c.n)+" kcal · بروتين "+Math.round(v.protein*c.n)+" جم":"⚠️ بدون قيم غذائية"}</p>`}).join("")}<p>${m.extra}</p><div class="actions"><button onclick="logMeal('${m.id}')">سجّل ${m.name}</button></div></div></div>`).join("")}
+function logMeal(id){const m=MEALS.find(x=>x.id===id);if(state.foodLog.some(x=>x.date===today()&&x.plan===id)&&!confirm("الوجبة دي متسجلة النهارده. تسجلها تاني؟"))return;let missing=0;m.slots.forEach((sl,s)=>{const c=choiceOf(id+s,sl),it=SUBS[c.g].items[c.i],v=valuesOf(it);if(!v)missing++;const t=v||{cal:0,protein:0,carbs:0,healthyFat:0};state.foodLog.push({id:Date.now()+"-"+s,date:today(),plan:id,meal:mealName[id],name:`${it[0]} (${it[1]})${v?"":" ⚠️ بدون سعرات"}`,qty:c.n,unit:"حصة",cal:t.cal*c.n,protein:t.protein*c.n,carbs:t.carbs*c.n,healthyFat:t.healthyFat*c.n})});persist();renderMealTracker();alert(missing?`تمت الإضافة. ${missing} صنف من غير قيم، فإجمالي اليوم أقل من الحقيقي.`:"تمت إضافة الوجبة")}

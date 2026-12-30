@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e"><meta name="description" content="My Diet - تغذية وتمارين ومتابعة تقدمك">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<title>My Diet V11 | نظامي الغذائي</title>
+<title>My Diet V9.2 | نظامي الغذائي</title>
 <style>
 :root{--bg:#f3f7f6;--card:#fff;--ink:#172523;--muted:#687a76;--brand:#0f766e;--soft:#def3ee;--line:#e2ebe7;--warn:#fff5df;--shadow:0 5px 20px #153c3210}
 :root.dark{--bg:#101917;--card:#192522;--ink:#edf7f3;--muted:#a6b8b1;--brand:#42b8a6;--soft:#203c36;--line:#2a3b35;--warn:#44351b;--shadow:0 5px 20px #0003}
@@ -32,6 +32,21 @@ footer{text-align:center;color:var(--muted);font-size:10px;margin:20px 0}
 .meal-actions{display:flex;gap:6px;flex-wrap:wrap}
 .meal-actions button,.meal-track .actions button{font-size:.82rem;padding:7px 10px}
 .meal-track .actions{margin-top:10px}
+
+.water-box{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--soft)}
+.water-check{display:flex;align-items:center;gap:9px;padding:7px 2px;margin:0;border-bottom:1px solid var(--line);color:var(--ink)}
+.water-check input,.skip-line input,.food-option input{width:auto;margin:0;accent-color:var(--brand)}
+.water-check b{margin-inline-start:auto;font-size:12px}
+.water-box .progress{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:8px 0}
+.water-box .progress i{display:block;height:100%;background:var(--brand)}
+.meal-slot{border:1px solid var(--line);border-radius:13px;padding:10px;margin:10px 0;background:var(--card)}
+.food-option{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:9px;padding:8px;margin:6px 0;color:var(--ink)}
+.food-option.selected{border:2px solid var(--brand);background:var(--soft)}
+.food-option-main{display:flex;flex-direction:column;gap:2px}
+.food-option small{font-size:11px;color:var(--muted)}
+.nutrition-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}
+.nutrition-grid span{font-size:11px;padding:7px;background:var(--soft);border-radius:8px}
+.skip-line{display:flex;align-items:center;gap:8px}
 </style></head>
 <body>
 <header><div class="wrap"><div class="top"><div><div class="brand">🥗 My Diet</div><div class="sub" id="hello">نظامك الغذائي ومتابعة تقدمك</div></div><div class="pill">📴 Offline Ready</div></div><div style="margin-top:17px"><div class="sub">السعرات المتبقية اليوم</div><div style="font-size:30px;font-weight:850"><span id="remainingTop">2000</span> <small style="font-size:13px">kcal</small></div><div class="sub" id="todayLabel"></div></div></div></header>
@@ -119,7 +134,7 @@ footer{text-align:center;color:var(--muted);font-size:10px;margin:20px 0}
 <section class="card section"><h2>📴 العمل بدون إنترنت</h2><p class="muted" id="offlineStatus">يتم تجهيز حالة الاتصال...</p><div class="actions"><button class="ghost" onclick="location.reload()">إعادة تحميل التطبيق</button></div></section>
 <section class="notice section">🔒 البيانات محفوظة محليًا في هذا المتصفح والجهاز. لا توجد مزامنة سحابية أو تسجيل دخول في هذه النسخة. احتفظ بنسخة احتياطية بانتظام.</section>
 </div>
-<footer>My Diet · نسخة V11 · بياناتك محلية</footer>
+<footer>My Diet · نسخة V10 الاحترافية · بياناتك محلية</footer>
 </main>
 <nav>
 <button class="active" data-page="home" onclick="showPage('home',this)"><span>🏠</span>الرئيسية</button>
@@ -174,6 +189,15 @@ function persist(){try{const prev=localStorage.getItem("mydiet-v1");if(prev){try
 function showPage(id,btn){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));(btn||document.querySelector('nav [data-page="'+id+'"]')).classList.add("active");if(id==="food")renderFoods()}
 function dayFoods(){return state.foodLog.filter(x=>x.date===today())}
 function totals(){return dayFoods().reduce((a,x)=>({cal:a.cal+(x.cal||0),protein:a.protein+(x.protein||0),carbs:a.carbs+(x.carbs||0),healthyFat:a.healthyFat+(x.healthyFat||0)}),{cal:0,protein:0,carbs:0,healthyFat:0})}
+
+const EXERCISE_EMOJI={
+"Chest Press":"🏋️","Incline Chest Press":"📐","Pec Deck / Chest Fly":"🦋","Shoulder Press":"🙆","Lateral Raise":"🪽","Cable Fly":"🪢","Triceps Pushdown":"💪","Overhead Triceps Extension":"🙌","Dips":"🤸",
+"Lat Pulldown":"🦅","Vertical Traction":"🧗","Seated Row":"🚣","Circular Rowing / High Row":"🚣","T-Bar Row":"🏋️","Reverse Fly":"🪽","Face Pull":"🪢","Biceps Curl":"💪","Preacher Curl":"💪","Hammer Curl":"🔨",
+"Leg Press":"🦵","Super Squat":"🏋️","Squat":"🦿","Leg Extension":"🦵","Leg Curl":"🦵","Calf Raise":"🦶","Hip Abductor":"🦵","Hip Adductor":"🦵","Glute Drive":"🍑",
+"Treadmill":"🏃","Stationary Bike":"🚴","Elliptical":"🚶","Rowing Machine":"🚣","Stair Climber":"🪜","Walking":"🚶","Stretching":"🧘","Mobility":"🤸","Plank":"🧱"
+};
+function exerciseEmoji(name){return EXERCISE_EMOJI[name]||"🏋️"}
+
 const exerciseLibrary={
 "Push":["Chest Press","Incline Chest Press","Pec Deck / Chest Fly","Shoulder Press","Lateral Raise","Cable Fly","Triceps Pushdown","Overhead Triceps Extension","Dips"],
 "Pull":["Lat Pulldown","Vertical Traction","Seated Row","Circular Rowing / High Row","T-Bar Row","Reverse Fly","Face Pull","Biceps Curl","Preacher Curl","Hammer Curl"],
@@ -184,14 +208,14 @@ const exerciseLibrary={
 "Cardio":["Treadmill","Stationary Bike","Elliptical","Rowing Machine","Stair Climber"],
 "راحة / مشي":["Walking","Stretching","Mobility"]};
 let {w:workoutDraft,p:pendingSets}=readDraft();
-function refreshExerciseOptions(){const items=exerciseLibrary[$("workoutType").value]||exerciseLibrary["Full Body"];$("exerciseSelect").innerHTML=items.map(x=>`<option>${x}</option>`).join("");showLast()}
+function refreshExerciseOptions(){const items=exerciseLibrary[$("workoutType").value]||exerciseLibrary["Full Body"];$("exerciseSelect").innerHTML=items.map(x=>`<option value="${x}">${exerciseEmoji(x)} ${x}</option>`).join("");showLast()}
 function exerciseChanged(){$("customExercise").value="";showLast()}
 function showLast(){const n=$("customExercise").value.trim()||$("exerciseSelect").value;let last=null,max=0;for(const w of state.workouts)for(const e of w.exercises||[])if(e.name===n){last={d:w.date,s:e.sets};for(const x of e.sets)max=Math.max(max,num(x.weight))}$("lastPerf").textContent=last?`آخر مرة (${last.d}): ${last.s.map(x=>x.reps+"×"+x.weight).join(" ، ")} kg · أعلى وزن ${max} kg`:"مفيش تسجيل سابق للتمرين ده."}
 function addWorkoutSet(){let reps=Number($("setReps").value),weight=Number($("setWeight").value);if(!(reps>0)||!Number.isFinite(weight)||weight<0){alert("راجع عدد العدات والوزن");return}pendingSets.push({reps,weight});renderPendingSets();}
 function renderPendingSets(){$("currentSets").innerHTML=pendingSets.length?pendingSets.map((s,i)=>`<div class="row foodrow"><span><b>Set ${i+1}</b> · ${s.reps} عدة · ${s.weight} kg</span><button class="danger" onclick="removePendingSet(${i})">حذف</button></div>`).join(""):"لم تضف Sets بعد.";saveDraft();}
 function removePendingSet(i){pendingSets.splice(i,1);renderPendingSets();}
 function addExerciseToSession(){let name=$("customExercise").value.trim()||$("exerciseSelect").value;if(!name){alert("اختار الجهاز أو اكتب اسمه");return}if(!pendingSets.length){alert("أضف Set واحد على الأقل");return}workoutDraft.push({name,sets:pendingSets.map(s=>({...s}))});pendingSets=[];$("customExercise").value="";renderPendingSets();renderDraftExercises();}
-function renderDraftExercises(){$("sessionExercises").innerHTML=workoutDraft.length?workoutDraft.map((e,i)=>`<div class="card section"><div class="head"><b>🏋️ ${escapeHtml(e.name)}</b><button class="danger" onclick="removeDraftExercise(${i})">حذف</button></div>${e.sets.map((s,j)=>`<div class="muted">Set ${j+1}: ${s.reps} عدة × ${s.weight} kg</div>`).join("")}</div>`).join(""):'<div class="empty">لم تضف تمارين للحصة حتى الآن.</div>';saveDraft();}
+function renderDraftExercises(){$("sessionExercises").innerHTML=workoutDraft.length?workoutDraft.map((e,i)=>`<div class="card section"><div class="head"><b>${exerciseEmoji(e.name)} ${escapeHtml(e.name)}</b><button class="danger" onclick="removeDraftExercise(${i})">حذف</button></div>${e.sets.map((s,j)=>`<div class="muted">Set ${j+1}: ${s.reps} عدة × ${s.weight} kg</div>`).join("")}</div>`).join(""):'<div class="empty">لم تضف تمارين للحصة حتى الآن.</div>';saveDraft();}
 function removeDraftExercise(i){workoutDraft.splice(i,1);renderDraftExercises();}
 function clearWorkoutDraft(){workoutDraft=[];pendingSets=[];$("workoutNotes").value="";renderPendingSets();renderDraftExercises();}
 function render(){let t=totals();$("hello").textContent=state.name+" · نظامك الغذائي ومتابعة تقدمك";$("todayLabel").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"});$("remainingTop").textContent=(t.cal>state.goal?"تجاوزت "+Math.round(t.cal-state.goal):Math.round(state.goal-t.cal));$("calConsumed").textContent=Math.round(t.cal);$("proteinConsumed").textContent=Math.round(t.protein);$("proteinGoalLabel").textContent="جم اليوم";$("carbsConsumed").textContent=Math.round(t.carbs);$("healthyFatConsumed").textContent=Math.round(t.healthyFat);$("calBar").style.width=Math.min(100,t.cal/state.goal*100)+"%";$("proteinBar").style.width=Math.min(100,t.protein/state.protein*100)+"%";$("calText").textContent=Math.round(t.cal)+" من "+state.goal+" kcal";$("proteinText").textContent=Math.round(t.protein)+" جم";$("carbsBar").style.width=Math.min(100,t.carbs/state.carbs*100)+"%";$("carbsText").textContent=Math.round(t.carbs)+" جم";$("healthyFatBar").style.width=Math.min(100,t.healthyFat/state.fat*100)+"%";$("healthyFatText").textContent=Math.round(t.healthyFat)+" جم";$("settingsGoal").value=state.goal;$("settingsProtein").value=state.protein;$("profileName").value=state.name;$("settingsCarbs").value=state.carbs;$("settingsFat").value=state.fat;
@@ -199,7 +223,7 @@ if($("timeBreakfast")){const r=state.reminderTimes||defaultState.reminderTimes;$
 let m=state.measures.length?state.measures.slice().sort((a,b)=>b.date.localeCompare(a.date))[0]:null;$("lastWeight").textContent=m?m.weight:"—";$("lastWaist").textContent=m&&m.waist?m.waist:"—";
 $("history").innerHTML=state.measures.length?state.measures.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="row foodrow"><span>${x.date}</span><b>${x.weight} كجم · ${x.waist||"—"} سم · دهون ${x.bodyFat||"—"}% · عضل ${x.muscle||"—"}</b><button class="danger" onclick="removeMeasure(${state.measures.indexOf(x)})">حذف</button></div>`).join(""):'<div class="empty">لا توجد قياسات مسجلة بعد.</div>';
 $("foodLog").innerHTML=dayFoods().length?dayFoods().map((x,i)=>`<div class="row foodrow"><span>${x.name} · ${x.qty} ${x.unit||"جم"} <small class="muted">(${x.meal||""})</small><br><small class="muted">${Math.round(x.cal)} kcal · P ${x.protein.toFixed(1)} · C ${x.carbs.toFixed(1)} · F ${x.healthyFat.toFixed(1)}</small></span><span style="white-space:nowrap"><button class="secondary" onclick="editFood('${x.id}')">تعديل</button> <button class="danger" onclick="removeFood('${x.id}')">حذف</button></span></div>`).join(""):'<div class="empty">لم تسجل طعامًا اليوم.</div>';
-$("workoutHistory").innerHTML=state.workouts.length?state.workouts.slice().reverse().map(x=>`<div class="card section"><div class="head"><b>${escapeHtml(x.type)} · ${x.date}</b><button class="danger" onclick="removeWorkout('${x.id}')">حذف</button></div><div class="muted">${x.duration||0} دقيقة</div>${Array.isArray(x.exercises)?x.exercises.map(e=>`<div style="margin-top:8px"><b>🏋️ ${escapeHtml(e.name)}</b>${e.sets.map((s,j)=>`<div class="muted">Set ${j+1}: ${s.reps} عدة × ${s.weight} kg</div>`).join("")}</div>`).join(""):`<div class="muted">${escapeHtml(x.notes||"سجل قديم بدون تفاصيل Sets")}</div>`}${x.notes&&Array.isArray(x.exercises)?`<div class="muted">ملاحظات: ${escapeHtml(x.notes)}</div>`:""}</div>`).join(""):'<div class="empty">لا توجد حصص مسجلة بعد.</div>';
+$("workoutHistory").innerHTML=state.workouts.length?state.workouts.slice().reverse().map(x=>`<div class="card section"><div class="head"><b>${escapeHtml(x.type)} · ${x.date}</b><button class="danger" onclick="removeWorkout('${x.id}')">حذف</button></div><div class="muted">${x.duration||0} دقيقة</div>${Array.isArray(x.exercises)?x.exercises.map(e=>`<div style="margin-top:8px"><b>${exerciseEmoji(e.name)} ${escapeHtml(e.name)}</b>${e.sets.map((s,j)=>`<div class="muted">Set ${j+1}: ${s.reps} عدة × ${s.weight} kg</div>`).join("")}</div>`).join(""):`<div class="muted">${escapeHtml(x.notes||"سجل قديم بدون تفاصيل Sets")}</div>`}${x.notes&&Array.isArray(x.exercises)?`<div class="muted">ملاحظات: ${escapeHtml(x.notes)}</div>`:""}</div>`).join(""):'<div class="empty">لا توجد حصص مسجلة بعد.</div>';
 document.documentElement.classList.toggle("dark",state.theme==="dark");$("offlineStatus").textContent=navigator.onLine?"🟢 متصل بالإنترنت · الملفات المحفوظة مؤقتًا متاحة دون اتصال بعد تحميلها":"📴 غير متصل · التطبيق يعمل بالبيانات المحفوظة محليًا";renderInsights();renderMeals();renderMealTracker();
 }
 renderInsights();
@@ -255,4 +279,191 @@ $("date").value=today();loadReminderTimes();refreshExerciseOptions();renderPendi
 $("workoutType").addEventListener("change",refreshExerciseOptions);
 window.addEventListener("online",render);window.addEventListener("offline",render);
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
-</script></body></html>
+</script>
+<script>
+/* My Diet V12 enhancements: editable alternatives, nutrition context and synchronized water log. */
+const FOOD_GUIDE = {
+"صدور":{p:31,c:0,f:3.6,k:165,gi:null,s:5},"لحمة":{p:26,c:0,f:10,k:190,gi:null,s:5},
+"كبدة":{p:29,c:5,f:5,k:181,gi:null,s:5},"تونة":{p:26,c:0,f:1,k:116,gi:null,s:5},
+"سمك بلطي":{p:30,c:0,f:3,k:147,gi:null,s:5},"سمك بوري":{p:24,c:0,f:8,k:168,gi:null,s:5},
+"سالمون مدخن":{p:29,c:0,f:6,k:170,gi:null,s:5},"سالمون":{p:25,c:0,f:15,k:235,gi:null,s:5},
+"بط":{p:18,c:0,f:12,k:180,gi:null,s:4},"حمام":{p:24,c:0,f:8,k:168,gi:null,s:5},
+"فول":{p:25,c:47.1,f:1.9,k:306,gi:40,s:5},"ترمس":{p:25.1,c:11.3,f:4.7,k:188,gi:15,s:5},
+"حمص":{p:25,c:55.6,f:7.3,k:387,gi:28,s:5},"عدس":{p:25,c:39.5,f:1.1,k:269,gi:32,s:5},
+"لوبيا":{p:25,c:46.1,f:1.7,k:300,gi:35,s:5},"فاصوليا حمرا":{p:25,c:49.6,f:3.3,k:329,gi:24,s:5},
+"فاصوليا بيضا":{p:25,c:47.1,f:1.9,k:306,gi:31,s:5},
+"موز":{p:1.3,c:27,f:.4,k:105,gi:51,s:3},"تفاح":{p:.5,c:25,f:.3,k:95,gi:36,s:4},
+"عنب":{p:.9,c:27,f:.2,k:110,gi:59,s:3},"كيوي":{p:2.1,c:33,f:1.5,k:140,gi:50,s:3},
+"جوافة":{p:5,c:28,f:2,k:140,gi:12,s:5},"خوخ":{p:3,c:56,f:1,k:230,gi:42,s:3},
+"كمثرى":{p:.6,c:27,f:.2,k:101,gi:38,s:4},"فراولة":{p:1.4,c:15.4,f:.6,k:70,gi:40,s:4},
+"توت":{p:1.4,c:29,f:.6,k:120,gi:53,s:4},"كاكا":{p:.6,c:31,f:.2,k:125,gi:50,s:3},
+"برقوق":{p:1.4,c:15,f:.4,k:65,gi:40,s:4},"مانجة":{p:1.4,c:25,f:.6,k:100,gi:51,s:3},
+"مشمش":{p:2.1,c:20,f:.6,k:90,gi:34,s:4},"تمر":{p:.8,c:36,f:.1,k:140,gi:42,s:2},
+"برتقال":{p:1.2,c:15.4,f:.2,k:62,gi:43,s:4},"يوسفي":{p:2.4,c:36,f:.6,k:150,gi:47,s:4},
+"لبن شوفان":{p:3,c:16,f:5,k:121,gi:60,s:2},"لبن جوز هند":{p:1,c:7,f:5,k:77,gi:40,s:2},
+"لبن خالي لاكتوز":{p:8,c:12,f:5,k:125,gi:30,s:3},"لبن صويا":{p:7,c:4,f:4,k:80,gi:30,s:4},
+"زبادي":{p:8,c:10,f:5,k:117,gi:35,s:4},"جبنة قريش / شيدر لايت / ثلاجة":{p:18,c:4,f:5,k:133,gi:null,s:5},
+"بيض":{p:6.3,c:.4,f:4.8,k:72,gi:null,s:5},"صدور تركي مدخن":{p:10,c:1,f:1,k:53,gi:null,s:4},
+"زيت زيتون":{p:0,c:0,f:5,k:45,gi:null,s:1},"زيت أفوكادو":{p:0,c:0,f:14,k:126,gi:null,s:1},
+"زيت جوز هند":{p:0,c:0,f:14,k:126,gi:null,s:1},"زبدة فول سوداني":{p:2.5,c:2,f:5,k:62,gi:14,s:4},
+"أفوكادو":{p:2,c:8.5,f:14.7,k:160,gi:15,s:5},"لوز":{p:2.1,c:2.2,f:4.3,k:58,gi:15,s:5},
+"عين جمل":{p:1.2,c:1.1,f:3.8,k:52,gi:15,s:5},"شيا":{p:2.5,c:6.3,f:4.6,k:75,gi:1,s:5},
+"بذور كتان":{p:2.2,c:3.5,f:5,k:67,gi:35,s:5},"طحينة":{p:1.7,c:2.1,f:5.4,k:63,gi:35,s:4},
+"شيكولاتة دارك 70%":{p:.8,c:4.6,f:4.3,k:60,gi:25,s:2},
+"أرز بسمتي":{p:2.7,c:28,f:.3,k:130,gi:58,s:2},"أرز أبيض":{p:2.4,c:25.3,f:.2,k:113,gi:73,s:2},
+"أرز بني":{p:3,c:30,f:1.2,k:142,gi:50,s:3},"برغل":{p:3.1,c:18,f:.2,k:83,gi:48,s:4},
+"كينوا":{p:5.7,c:27.7,f:2.5,k:156,gi:53,s:4},"مكرونة":{p:5.8,c:30.9,f:.9,k:158,gi:49,s:3},
+"بطاطس":{p:1.9,c:20,f:.1,k:87,gi:78,s:3},"بطاطا":{p:2.7,c:27.9,f:.2,k:119,gi:54,s:4},
+"توست بني":{p:3,c:13,f:1.2,k:75,gi:55,s:3},"تورتيلا":{p:4,c:24,f:4,k:148,gi:52,s:2}
+};
+function guideOf(name){return FOOD_GUIDE[name]||{p:0,c:0,f:0,k:0,gi:null,s:0,known:false}}
+function valuesOf(g,i,qty){
+ const it=itemInfo(g,i),d=guideOf(it.name),factor=qty/it.base;
+ return {cal:d.k*factor,protein:d.p*factor,carbs:d.c*factor,healthyFat:d.f*factor};
+}
+function giLabel(v){return v==null?"غير منطبق":v<=55?`منخفض (${v})`:v<=69?`متوسط (${v})`:`مرتفع (${v})`}
+function satietyLabel(v){return ["غير محدد","منخفض","متوسط","جيد","مرتفع جدًا","مرتفع جدًا"][v]||"غير محدد"}
+function ensureWaterState(){state.waterChecks=state.waterChecks||{};state.waterChecks[today()]=state.waterChecks[today()]||{};return state.waterChecks[today()]}
+function setWaterCheck(key,checked){
+ const w=ensureWaterState(); if(checked)w[key]=true;else delete w[key];
+ const total=Object.entries(w).reduce((sum,[k,v])=>sum+(v?(k==="b"?500:k==="l"?500:k==="d"?500:k==="0900"?400:k==="1300"?250:k==="1700"?250:100):0),0);
+ state.dailyHabits=state.dailyHabits||{};const h=state.dailyHabits[today()]||{};h.water=+(total/1000).toFixed(2);state.dailyHabits[today()]=h;
+ persist();
+}
+function waterRow(key,label,ml){
+ const checked=!!ensureWaterState()[key];
+ return `<label class="water-check"><input type="checkbox" ${checked?"checked":""} onchange="setWaterCheck('${key}',this.checked)"> <span>${label}</span><b>${ml} مل</b></label>`;
+}
+function renderWaterSummary(){
+ const w=ensureWaterState(),total=Object.entries(w).reduce((sum,[k,v])=>sum+(v?(k==="b"||k==="l"||k==="d"?500:k==="0900"?400:k==="1300"||k==="1700"?250:100):0),0),pct=Math.min(100,total/2500*100);
+ return `<div class="water-box"><div class="head"><b>💧 مياه اليوم</b><strong>${(total/1000).toFixed(2)} / 2.5 لتر</strong></div><div class="progress"><i style="width:${pct}%"></i></div>
+ ${waterRow("0900","9 صباحًا",400)}${waterRow("b","مع الفطار",500)}${waterRow("1300","1 ظهرًا",250)}${waterRow("l","مع الغداء",500)}${waterRow("1700","5 مساءً",250)}${waterRow("d","مع العشاء",500)}${waterRow("2100","9 مساءً",100)}
+ <small class="muted">علّم على الكمية التي شربتها فعلًا. التسجيل متزامن مع سجل المياه.</small></div>`;
+}
+function renderMeals(){
+ const host=$("mealPlan");if(!host)return;
+ host.innerHTML=MEALS.map(m=>`<div class="meal"><h3>${m.time} · ${m.name}</h3>${m.slots.map((sl,s)=>{
+ const key=m.id+s,c=choiceOf(key,sl),all=sl[0].flatMap(g=>SUBS[g].items.map((_,i)=>({g,i}))),it=itemInfo(c.g,c.i),v=valuesOf(c.g,c.i,c.qty),d=guideOf(it.name);
+ return `<div class="meal-slot"><b>اختار صنف واحد فقط</b>${all.map(o=>{const x=itemInfo(o.g,o.i),selected=o.g===c.g&&o.i===c.i,gd=guideOf(x.name);return `<label class="food-option ${selected?"selected":""}"><input type="radio" name="slot-${key}" value="${o.g}:${o.i}" ${selected?"checked":""} onchange="setChoice('${key}',${s},'item',this.value)"><span class="food-option-main">${x.emoji} <b>${escapeHtml(x.name)}</b><small>الكمية الأساسية: ${x.base} ${x.unit}</small></span></label>`}).join("")}
+ <label>الكمية الفعلية (${it.unit})</label><input type="number" min="0.1" step="any" value="${c.qty}" onchange="setChoice('${key}',${s},'qty',this.value)">
+ <div class="nutrition-grid"><span>🔥 ${Math.round(v.cal)} kcal</span><span>🥩 ${v.protein.toFixed(1)} جم بروتين</span><span>🍚 ${v.carbs.toFixed(1)} جم كارب</span><span>🥑 ${v.healthyFat.toFixed(1)} جم دهون</span><span>🍽️ الشبع: ${satietyLabel(d.s)}</span><span>📈 GI: ${giLabel(d.gi)}</span></div>
+ <label class="skip-line"><input type="checkbox" ${c.skip?"checked":""} onchange="setChoice('${key}',${s},'skip',this.checked)"> مفيش — تخطي المجموعة</label></div>`;
+ }).join("")}<p>${m.extra}</p><div class="actions"><button onclick="logMeal('${m.id}')">➕ إضافة ${m.name}</button></div>
+ ${m.id==="b"?waterRow("b","💧 مياه الفطار",500):m.id==="l"?waterRow("l","💧 مياه الغداء",500):m.id==="d"?waterRow("d","💧 مياه العشاء",500):""}
+ </div>`).join("")+renderWaterSummary();
+}
+const _renderV12=render;
+render=function(){_renderV12();};
+</script>
+
+<script>
+function logMeal(id){
+ const m=MEALS.find(x=>x.id===id);
+ if(state.foodLog.some(x=>x.date===today()&&x.plan===id)&&!confirm("الوجبة دي متسجلة النهارده. تسجلها تاني؟"))return;
+ let missing=0,added=0;
+ m.slots.forEach((sl,s)=>{
+  const c=choiceOf(id+s,sl);if(c.skip)return;
+  const it=itemInfo(c.g,c.i),v=valuesOf(c.g,c.i,c.qty),d=guideOf(it.name);
+  if(!v)missing++;
+  const t=v||{cal:0,protein:0,carbs:0,healthyFat:0};
+  state.foodLog.push({id:Date.now()+"-"+s,date:today(),plan:id,meal:mealName[id],name:`${it.emoji} ${it.name} (${c.qty} ${it.unit})`,qty:c.qty,unit:it.unit,cal:t.cal,protein:t.protein,carbs:t.carbs,healthyFat:t.healthyFat,gi:d.gi,satiety:d.s});
+  added++;
+ });
+ if(!added){alert("ما اخترتش أي صنف. الوجبة لم تُسجّل.");return}
+ persist();renderMealTracker();alert(missing?`تمت إضافة الوجبة. بعض القيم غير متاحة.`:"تمت إضافة الوجبة");
+}
+</script>
+
+<script>
+const FOOD_PAGE_GUIDE={
+"بيض كامل":{gi:null,s:5},"بياض بيض":{gi:null,s:5},"صدر فراخ مطهو":{gi:null,s:5},
+"سمك أبيض مطهو":{gi:null,s:5},"جمبري":{gi:null,s:5},"لحم بقري قليل الدهون":{gi:null,s:5},
+"تونة مصفاة":{gi:null,s:5},"زبادي يوناني":{gi:35,s:4},"جبنة قريش":{gi:null,s:5},
+"أرز بسمتي مطبوخ":{gi:58,s:2},"بطاطس مسلوقة":{gi:78,s:3},"برغل مطبوخ":{gi:48,s:4},
+"توست حبوب كاملة":{gi:55,s:3},"شوفان":{gi:55,s:5},"موز":{gi:51,s:3},
+"تفاح":{gi:36,s:4},"برتقال":{gi:43,s:4},"خيار":{gi:15,s:4},
+"طماطم":{gi:15,s:4},"خس":{gi:15,s:4},"بروكلي":{gi:15,s:5},
+"لوز":{gi:15,s:5},"جوز":{gi:15,s:5},"زيت زيتون":{gi:null,s:1},"أفوكادو":{gi:15,s:5}
+};
+function pageGuide(f){return FOOD_PAGE_GUIDE[f.name]||{gi:null,s:0}}
+function renderFoods(){
+ const q=($("foodSearch").value||"").trim(),cat=$("foodCategory").value;
+ const list=foods.filter(f=>(cat==="الكل"||f.category===cat)&&norm(f.name).includes(norm(q)));
+ $("foodChoices").innerHTML=list.length?list.map(f=>{const g=pageGuide(f);return `<div class="row foodrow"><span><b>${f.emoji} ${escapeHtml(f.name)}</b><br><small class="muted">${f.category} · ${f.cal} kcal / ${f.per} ${f.unit} · بروتين ${f.protein} جم · كارب ${f.carbs} جم · دهون ${f.healthyFat} جم</small><br><small class="muted">🍽️ الشبع: ${satietyLabel(g.s)} · 📈 GI: ${giLabel(g.gi)}</small></span><button class="secondary" onclick="chooseFood('${f.name.replace(/'/g,"&#39;")}')">اختيار</button></div>`}).join(""):'<div class="empty">لا توجد نتائج.</div>';
+}
+function addFood(){
+ if(!selectedFood){alert("اختار طعامًا من القائمة أولًا");return}
+ let q=Number($("foodQty").value);if(!(q>0)){alert("اكتب كمية صحيحة");return}
+ let f=selectedFood,k=q/f.per,g=pageGuide(f);
+ state.foodLog.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date:today(),meal:$("foodMeal").value,name:f.name,emoji:f.emoji,category:f.category,unit:f.unit,qty:q,cal:f.cal*k,protein:f.protein*k,carbs:f.carbs*k,healthyFat:f.healthyFat*k,gi:g.gi,satiety:g.s});
+ persist();alert("تمت إضافة الطعام");
+}
+</script>
+<script>
+/* V13: user-approved standard nutrition plan. Existing localStorage data is preserved. */
+const standardGroups={
+ stdEgg:{title:'بروتين الفطار',items:[['بيض كامل','2 بيضة']]},
+ stdBeans:{title:'الفول',items:[['فول','3 ملاعق']]},
+ stdToast:{title:'التوست',items:[['توست بني','2 شريحة']]},
+ stdOil:{title:'زيت الزيتون',items:[['زيت زيتون','1 ملعقة كبيرة']]},
+ stdBanana:{title:'الفاكهة',items:[['موز','1 ثمرة']]},
+ stdAlmonds5:{title:'اللوز',items:[['لوز','5 حبات']]},
+ stdLunchProtein:{title:'بروتين الغداء',items:[['صدر فراخ مطهو','200 جم'],['سمك','200 جم']]},
+ stdRice:{title:'الأرز',items:[['أرز بسمتي مطبوخ','150 جم']]},
+ stdVeg:{title:'الخضار',items:[['خضار سوتيه','حصة حسب طبقك']]},
+ stdDinnerProtein:{title:'بروتين الوجبة الثالثة',items:[['تونة مصفاة','180 جم'],['زبادي يوناني','180 جم']]},
+ stdApple:{title:'الفاكهة',items:[['تفاح','1 ثمرة']]},
+ stdAlmonds7:{title:'اللوز',items:[['لوز 7 حبات','7 حبات']]}
+};
+Object.assign(SUBS,standardGroups);
+Object.assign(FOOD_META,{
+ 'بيض كامل':{emoji:'🥚',per:2,unit:'بيضة'},'فول':{emoji:'🫘',per:3,unit:'ملعقة'},
+ 'توست بني':{emoji:'🍞',per:2,unit:'شريحة'},'زيت زيتون':{emoji:'🫒',per:1,unit:'ملعقة كبيرة'},
+ 'موز':{emoji:'🍌',per:1,unit:'ثمرة'},'لوز':{emoji:'🌰',per:5,unit:'حبة'},
+ 'صدر فراخ مطهو':{emoji:'🍗',per:200,unit:'جم'},'سمك':{emoji:'🐟',per:200,unit:'جم'},
+ 'أرز بسمتي مطبوخ':{emoji:'🍚',per:150,unit:'جم'},'خضار سوتيه':{emoji:'🥦',per:1,unit:'حصة'},
+ 'تونة مصفاة':{emoji:'🐟',per:180,unit:'جم'},'زبادي يوناني':{emoji:'🥣',per:180,unit:'جم'},
+ 'تفاح':{emoji:'🍎',per:1,unit:'ثمرة'},'لوز 7 حبات':{emoji:'🌰',per:7,unit:'حبة'}
+});
+Object.assign(FOOD_GUIDE,{
+ 'بيض كامل':{p:12.6,c:.8,f:9.6,k:144,gi:null,s:0},
+ 'فول':{p:0,c:0,f:0,k:0,gi:null,s:0,known:false},
+ 'توست بني':{p:6,c:26,f:2.4,k:150,gi:55,s:0},
+ 'زيت زيتون':{p:0,c:0,f:13.5,k:119,gi:null,s:0},
+ 'موز':{p:1.3,c:27,f:.4,k:105,gi:51,s:0},
+ 'لوز':{p:1.3,c:1.3,f:3,k:35,gi:15,s:0},
+ 'صدر فراخ مطهو':{p:62,c:0,f:7.2,k:330,gi:null,s:0},
+ 'سمك':{p:0,c:0,f:0,k:0,gi:null,s:0,known:false},
+ 'أرز بسمتي مطبوخ':{p:4.05,c:42,f:.45,k:195,gi:58,s:0},
+ 'خضار سوتيه':{p:0,c:0,f:0,k:0,gi:null,s:0,known:false},
+ 'تونة مصفاة':{p:47,c:0,f:1.8,k:209,gi:null,s:0},
+ 'زبادي يوناني':{p:0,c:0,f:0,k:0,gi:null,s:0,known:false},
+ 'تفاح':{p:.5,c:25,f:.3,k:95,gi:36,s:0},
+ 'لوز 7 حبات':{p:1.8,c:1.8,f:4.2,k:49,gi:15,s:0}
+});
+MEALS.splice(0,MEALS.length,
+ {id:'b',name:'الفطار',time:'الوجبة الأولى',slots:[[['stdEgg'],1],[['stdBeans'],1],[['stdToast'],1],[['stdOil'],1],[['stdBanana'],1],[['stdAlmonds5'],1]],extra:'الخطة الأساسية كما وردت في ورقة التغذية.'},
+ {id:'l',name:'الغداء',time:'الوجبة الثانية',slots:[[['stdLunchProtein'],1],[['stdRice'],1],[['stdVeg'],1],[['stdOil'],1]],extra:'اختار الفراخ أو السمك. كمية الخضار غير محددة في الورقة.'},
+ {id:'d',name:'الوجبة الثالثة',time:'الوجبة الثالثة',slots:[[['stdDinnerProtein'],1],[['stdApple'],1],[['stdAlmonds7'],1]],extra:'التونة أو الزبادي اليوناني: 180 جم في الحالتين.'}
+);
+function guideOf(name){return FOOD_GUIDE[name]||{p:0,c:0,f:0,k:0,gi:null,s:0,known:false}}
+function valuesOf(g,i,qty){const it=itemInfo(g,i),d=guideOf(it.name),factor=qty/it.base;return {cal:d.k*factor,protein:d.p*factor,carbs:d.c*factor,healthyFat:d.f*factor}}
+function giLabel(v){return v==null?'غير متاح':`تقريبي ${v} · قد يختلف حسب النوع والتحضير`}
+function satietyLabel(v){return 'لا يوجد مؤشر موحّد موثوق'}
+function renderMeals(){
+ const host=$('mealPlan');if(!host)return;
+ const mealCards=MEALS.map(m=>{
+  const slots=m.slots.map((sl,s)=>{
+   const key=m.id+s,c=choiceOf(key,sl),all=sl[0].flatMap(g=>SUBS[g].items.map((_,i)=>({g,i}))),it=itemInfo(c.g,c.i),v=valuesOf(c.g,c.i,c.qty),d=guideOf(it.name);
+   const options=all.map(o=>{const x=itemInfo(o.g,o.i),selected=o.g===c.g&&o.i===c.i;return `<label class="food-option ${selected?'selected':''}"><input type="radio" name="slot-${key}" value="${o.g}:${o.i}" ${selected?'checked':''} onchange="setChoice('${key}',${s},'item',this.value)"><span class="food-option-main">${x.emoji} <b>${escapeHtml(x.name)}</b><small>الكمية الأساسية: ${x.base} ${x.unit}</small></span></label>`}).join('');
+   return `<div class="meal-slot"><b>${it.emoji} ${escapeHtml(SUBS[c.g].title)} — اختار اختيارًا واحدًا</b>${options}<label>الكمية الفعلية (${it.unit})</label><input type="number" min="0.1" step="any" value="${c.qty}" onchange="setChoice('${key}',${s},'qty',this.value)"><div class="nutrition-grid"><span>🔥 ${d.known===false?'السعرات: غير متاحة':Math.round(v.cal)+' kcal'}</span><span>🥩 بروتين ${d.known===false?'غير متاح':v.protein.toFixed(1)+' جم'}</span><span>🍚 كارب ${d.known===false?'غير متاح':v.carbs.toFixed(1)+' جم'}</span><span>🥑 دهون ${d.known===false?'غير متاح':v.healthyFat.toFixed(1)+' جم'}</span><span>🍽️ الشبع: لا يوجد مؤشر موحد</span><span>📈 GI: ${giLabel(d.gi)}</span></div><label class="skip-line"><input type="checkbox" ${c.skip?'checked':''} onchange="setChoice('${key}',${s},'skip',this.checked)"> مفيش — تخطي المجموعة</label></div>`;
+  }).join('');
+  const water=m.id==='b'?waterRow('b','💧 مياه الفطار',500):m.id==='l'?waterRow('l','💧 مياه الغداء',500):waterRow('d','💧 مياه العشاء',500);
+  return `<div class="meal"><h3>${m.time} · ${m.name}</h3>${slots}<p>${m.extra}</p><div class="actions"><button onclick="logMeal('${m.id}')">➕ إضافة ${m.name}</button></div>${water}</div>`;
+ }).join('');
+ host.innerHTML=mealCards+renderWaterSummary();
+}
+// Keep water and food trackers in sync after every meal-plan interaction.
+render();
+</script>
+</body></html>
