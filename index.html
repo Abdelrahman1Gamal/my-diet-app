@@ -18,6 +18,15 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
 nav{position:fixed;bottom:0;left:0;right:0;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:7px 2px calc(7px + env(safe-area-inset-bottom));z-index:5}nav button{background:transparent;color:var(--muted);padding:5px 7px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;min-width:0}nav button.active{color:var(--brand);font-weight:800}nav span{font-size:18px}
 footer{text-align:center;color:var(--muted);font-size:10px;margin:20px 0}
 @media(min-width:620px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:1fr 1fr}}
+
+.meal-track{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}
+.meal-track .head{margin:0 0 8px}
+.meal-status{font-size:.82rem;font-weight:700;border-radius:999px;padding:5px 9px;white-space:nowrap}
+.meal-status.done{background:#dcfce7;color:#166534}
+.meal-status.pending{background:var(--warn);color:#8a5a00}
+.meal-track ul{margin:8px 0 0;padding-inline-start:22px}
+.meal-track li{margin:4px 0}
+.meal-track .muted{font-size:.86rem}
 </style></head>
 <body>
 <header><div class="wrap"><div class="top"><div><div class="brand">🥗 My Diet</div><div class="sub" id="hello">نظامك الغذائي ومتابعة تقدمك</div></div><div class="pill">📴 Offline Ready</div></div><div style="margin-top:17px"><div class="sub">السعرات المتبقية اليوم</div><div style="font-size:30px;font-weight:850"><span id="remainingTop">2000</span> <small style="font-size:13px">kcal</small></div><div class="sub" id="todayLabel"></div></div></div></header>
@@ -40,6 +49,8 @@ footer{text-align:center;color:var(--muted);font-size:10px;margin:20px 0}
 </section>
 <section class="section"><div class="head"><h2>🍽️ خطة الوجبات المقترحة</h2><span class="tag">نموذج قابل للتعديل</span></div>
 <div class="card"><div id="mealPlan"></div><p class="muted">×1 = حصة واحدة من الجدول. المصدر: جداول Fakhry Darwish.</p><div class="actions"><button class="secondary" onclick="showPage('food')">➕ سجّل أكل تاني</button></div></div></section>
+<section class="section"><div class="head"><h2>✅ أكلي الفعلي اليوم</h2><span class="tag">ما تم تسجيله بالفعل</span></div>
+<div class="card"><div id="mealTracker" class="meal-tracker"></div></div></section>
 <section class="notice section">⚠️ الخطة والاحتياجات تقديرية. أدخل الأوزان الفعلية وراجع ملصق المنتجات؛ لا تعتبر اقتراحات التطبيق بديلًا عن الطبيب أو أخصائي التغذية.</section>
 </div>
 
@@ -184,7 +195,7 @@ let m=state.measures.length?state.measures.slice().sort((a,b)=>b.date.localeComp
 $("history").innerHTML=state.measures.length?state.measures.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="row foodrow"><span>${x.date}</span><b>${x.weight} كجم · ${x.waist||"—"} سم · دهون ${x.bodyFat||"—"}% · عضل ${x.muscle||"—"}</b><button class="danger" onclick="removeMeasure(${state.measures.indexOf(x)})">حذف</button></div>`).join(""):'<div class="empty">لا توجد قياسات مسجلة بعد.</div>';
 $("foodLog").innerHTML=dayFoods().length?dayFoods().map((x,i)=>`<div class="row foodrow"><span>${x.name} · ${x.qty} ${x.unit||"جم"} <small class="muted">(${x.meal||""})</small><br><small class="muted">${Math.round(x.cal)} kcal · P ${x.protein.toFixed(1)} · C ${x.carbs.toFixed(1)} · F ${x.healthyFat.toFixed(1)}</small></span><span style="white-space:nowrap"><button class="secondary" onclick="editFood('${x.id}')">تعديل</button> <button class="danger" onclick="removeFood('${x.id}')">حذف</button></span></div>`).join(""):'<div class="empty">لم تسجل طعامًا اليوم.</div>';
 $("workoutHistory").innerHTML=state.workouts.length?state.workouts.slice().reverse().map(x=>`<div class="card section"><div class="head"><b>${escapeHtml(x.type)} · ${x.date}</b><button class="danger" onclick="removeWorkout('${x.id}')">حذف</button></div><div class="muted">${x.duration||0} دقيقة</div>${Array.isArray(x.exercises)?x.exercises.map(e=>`<div style="margin-top:8px"><b>🏋️ ${escapeHtml(e.name)}</b>${e.sets.map((s,j)=>`<div class="muted">Set ${j+1}: ${s.reps} عدة × ${s.weight} kg</div>`).join("")}</div>`).join(""):`<div class="muted">${escapeHtml(x.notes||"سجل قديم بدون تفاصيل Sets")}</div>`}${x.notes&&Array.isArray(x.exercises)?`<div class="muted">ملاحظات: ${escapeHtml(x.notes)}</div>`:""}</div>`).join(""):'<div class="empty">لا توجد حصص مسجلة بعد.</div>';
-document.documentElement.classList.toggle("dark",state.theme==="dark");$("offlineStatus").textContent=navigator.onLine?"🟢 متصل بالإنترنت · الملفات المحفوظة مؤقتًا متاحة دون اتصال بعد تحميلها":"📴 غير متصل · التطبيق يعمل بالبيانات المحفوظة محليًا";renderInsights();renderMeals();
+document.documentElement.classList.toggle("dark",state.theme==="dark");$("offlineStatus").textContent=navigator.onLine?"🟢 متصل بالإنترنت · الملفات المحفوظة مؤقتًا متاحة دون اتصال بعد تحميلها":"📴 غير متصل · التطبيق يعمل بالبيانات المحفوظة محليًا";renderInsights();renderMeals();renderMealTracker();
 }
 renderInsights();
 const norm=t=>t.replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[\u064B-\u0652]/g,"");
