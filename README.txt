@@ -1,11 +1,11 @@
-My Diet V11
+My Diet V11 — النسخة المصححة
 
-V11 meal-plan update:
-- Each meal slot shows a primary food and a list of alternatives.
-- One food is selected per slot; choosing an alternative replaces the primary.
-- Enter the actual quantity freely; nutrition scales automatically from the base portion.
-- Skip any food group with the “مفيش” checkbox.
-- Per-food emojis and calories, protein, carbs, and fats are displayed.
-- Preserves the existing localStorage key (mydiet-v1), food log, and V10 edit/delete controls.
+- خطة الوجبات المقترحة: فطار وغداء وسناك وعشاء بمواعيدها ومجموعاتها وحصصها.
+- اختيار الصنف الأساسي أو بديل واحد، مع إظهار الإيموجي والوزن المرجعي.
+- الكمية الافتراضية محسوبة من حصص الخطة المقترحة، ويمكن تعديل الوزن الفعلي.
+- خيار مفيش لتخطي المجموعة.
+- إزالة الدوال القديمة المتعارضة التي كانت تعيد واجهة المضاعفات.
+- الحفاظ على localStorage key: mydiet-v1 وسجلات الطعام والقياسات والتمارين.
+- الحفاظ على وظائف تعديل/حذف عناصر سجل الوجبات وحذف الوجبة.
 
-Install/update: replace the existing GitHub Pages files with the files in this ZIP and commit. Export a JSON backup from app Settings before updating. Do not clear browser storage.
+التحديث: صدّر JSON من إعدادات التطبيق أولًا، ثم استبدل الملفات السبعة في GitHub Pages واعمل Commit. لا تمسح بيانات المتصفح.
