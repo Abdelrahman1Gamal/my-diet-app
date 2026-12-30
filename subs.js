@@ -15,11 +15,131 @@ const MEALS=[
 {id:"s",name:"سناك",time:"6:30",slots:[[["dairy"],1],[["fat"],1.5]],extra:""},
 {id:"d",name:"العشاء",time:"9:00",slots:[[["animal","plant"],2],[["starch"],1.5]],extra:"+ خضار مطبوخ"}];
 const mealName={b:"فطار",l:"غداء",s:"سناك",d:"عشاء"};
-function choiceOf(key,slot){const c=(state.choices||{})[key]||{};const g=slot[0].includes(c.g)?c.g:slot[0][0];const i=SUBS[g].items[c.i]?c.i:0;const n=c.n>0?c.n:slot[1];return {g,i,n}}
-function setChoice(key,s,prop,v){const c={...choiceOf(key,MEALS.find(m=>m.id===key[0]).slots[s])};if(prop==="item"){[c.g,c.i]=v.split(":");c.i=Number(c.i)}else c.n=Number(v)||1;state.choices={...state.choices,[key]:c};persist()}
-function valuesOf(it){if(typeof it[2]==="object"){const m=it[2];return {cal:4*m.p+4*m.c+9*m.f,protein:m.p,carbs:m.c,healthyFat:0}}
-const f=foods.find(x=>x.name===it[2]);if(!f)return null;const k=it[3]/f.per;return {cal:f.cal*k,protein:f.protein*k,carbs:f.carbs*k,healthyFat:f.healthyFat*k}}
-
+// New meal-plan selector: one chosen food per slot, with editable actual quantity.
+const FOOD_META={
+"صدور":{emoji:"🍗",food:"صدر فراخ مطهو",per:100,unit:"جم"},
+"لحمة":{emoji:"🥩",food:"لحم بقري قليل الدهون",per:110,unit:"جم"},
+"كبدة":{emoji:"🫀",per:150,unit:"جم",macro:{p:29,c:5,f:5}},
+"تونة":{emoji:"🐟",food:"تونة مصفاة",per:130,unit:"جم"},
+"سمك بلطي":{emoji:"🐟",per:150,unit:"جم",macro:{p:30,c:0,f:3}},
+"سمك بوري":{emoji:"🐟",per:120,unit:"جم",macro:{p:24,c:0,f:8}},
+"سالمون مدخن":{emoji:"🐟",per:160,unit:"جم",macro:{p:29,c:0,f:6}},
+"سالمون":{emoji:"🐠",per:120,unit:"جم",macro:{p:25,c:0,f:15}},
+"بط":{emoji:"🦆",per:90,unit:"جم",macro:{p:18,c:0,f:12}},
+"حمام":{emoji:"🕊️",per:100,unit:"جم",macro:{p:24,c:0,f:8}},
+"فول":{emoji:"🫘",per:300,unit:"جم",macro:{p:25,c:47.1,f:1.9}},
+"ترمس":{emoji:"🫘",per:160,unit:"جم",macro:{p:25.1,c:11.3,f:4.7}},
+"حمص":{emoji:"🧆",per:280,unit:"جم",macro:{p:25,c:55.6,f:7.3}},
+"عدس":{emoji:"🫘",per:270,unit:"جم",macro:{p:25,c:39.5,f:1.1}},
+"لوبيا":{emoji:"🫘",per:320,unit:"جم",macro:{p:25,c:46.1,f:1.7}},
+"فاصوليا حمرا":{emoji:"🫘",per:310,unit:"جم",macro:{p:25,c:49.6,f:3.3}},
+"فاصوليا بيضا":{emoji:"🫘",per:300,unit:"جم",macro:{p:25,c:47.1,f:1.9}},
+"موز":{emoji:"🍌",food:"موز",per:1,unit:"وحدة"},
+"تفاح":{emoji:"🍎",food:"تفاح",per:1,unit:"وحدة"},
+"عنب":{emoji:"🍇",per:15,unit:"حبة",macro:{p:0.9,c:27,f:0.2}},
+"كيوي":{emoji:"🥝",per:3,unit:"وحدة",macro:{p:2.1,c:33,f:1.5}},
+"جوافة":{emoji:"🍈",per:2,unit:"وحدة",macro:{p:5,c:28,f:2}},
+"خوخ":{emoji:"🍑",per:4,unit:"وحدة",macro:{p:3,c:56,f:1}},
+"كمثرى":{emoji:"🍐",per:1,unit:"وحدة",macro:{p:0.6,c:27,f:0.2}},
+"فراولة":{emoji:"🍓",per:200,unit:"جم",macro:{p:1.4,c:15.4,f:0.6}},
+"توت":{emoji:"🫐",per:200,unit:"جم",macro:{p:1.4,c:29,f:0.6}},
+"كاكا":{emoji:"🟠",per:1,unit:"وحدة",macro:{p:0.6,c:31,f:0.2}},
+"برقوق":{emoji:"🟣",per:2,unit:"وحدة",macro:{p:1.4,c:15,f:0.4}},
+"مانجة":{emoji:"🥭",per:0.5,unit:"ثمرة",macro:{p:1.4,c:25,f:0.6}},
+"مشمش":{emoji:"🍑",per:6,unit:"وحدة",macro:{p:2.1,c:20,f:0.6}},
+"تمر":{emoji:"🌴",per:2,unit:"حبة",macro:{p:0.8,c:36,f:0.1}},
+"برتقال":{emoji:"🍊",food:"برتقال",per:2,unit:"وحدة"},
+"يوسفي":{emoji:"🍊",per:3,unit:"وحدة",macro:{p:2.4,c:36,f:0.6}},
+"لبن شوفان":{emoji:"🥛",per:1,unit:"كوب",macro:{p:3,c:16,f:5}},
+"لبن جوز هند":{emoji:"🥥",per:1,unit:"كوب",macro:{p:1,c:7,f:5}},
+"لبن خالي لاكتوز":{emoji:"🥛",per:1,unit:"كوب",macro:{p:8,c:12,f:5}},
+"لبن صويا":{emoji:"🥛",per:1,unit:"كوب",macro:{p:7,c:4,f:4}},
+"زبادي":{emoji:"🥣",per:1,unit:"علبة",macro:{p:8,c:10,f:5}},
+"جبنة قريش / شيدر لايت / ثلاجة":{emoji:"🧀",per:120,unit:"جم",macro:{p:18,c:4,f:5}},
+"بيض":{emoji:"🥚",food:"بيض كامل",per:1,unit:"وحدة"},
+"صدور تركي مدخن":{emoji:"🍖",per:50,unit:"جم",macro:{p:10,c:1,f:1}},
+"زيت زيتون":{emoji:"🫒",food:"زيت زيتون",per:5,unit:"جم"},
+"زيت أفوكادو":{emoji:"🥑",per:1,unit:"معلقة",macro:{p:0,c:0,f:14}},
+"زيت جوز هند":{emoji:"🥥",per:1,unit:"معلقة",macro:{p:0,c:0,f:14}},
+"زبدة فول سوداني":{emoji:"🥜",per:10,unit:"جم",macro:{p:2.5,c:2,f:5}},
+"أفوكادو":{emoji:"🥑",food:"أفوكادو",per:30,unit:"جم"},
+"لوز":{emoji:"🌰",food:"لوز",per:10,unit:"جم"},
+"عين جمل":{emoji:"🌰",food:"جوز",per:8,unit:"جم"},
+"شيا":{emoji:"🌱",per:15,unit:"جم",macro:{p:2.5,c:6.3,f:4.6}},
+"بذور كتان":{emoji:"🌱",per:12,unit:"جم",macro:{p:2.2,c:3.5,f:5}},
+"طحينة":{emoji:"🥄",per:10,unit:"جم",macro:{p:1.7,c:2.1,f:5.4}},
+"شيكولاتة دارك 70%":{emoji:"🍫",per:10,unit:"جم",macro:{p:0.8,c:4.6,f:4.3}},
+"أرز بسمتي":{emoji:"🍚",food:"أرز بسمتي مطبوخ",per:100,unit:"جم"},
+"أرز أبيض":{emoji:"🍚",per:90,unit:"جم",macro:{p:2.4,c:25.3,f:0.2}},
+"أرز بني":{emoji:"🍚",per:120,unit:"جم",macro:{p:3,c:30,f:1.2}},
+"برغل":{emoji:"🌾",food:"برغل مطبوخ",per:150,unit:"جم"},
+"كينوا":{emoji:"🌾",per:130,unit:"جم",macro:{p:5.7,c:27.7,f:2.5}},
+"مكرونة":{emoji:"🍝",per:100,unit:"جم",macro:{p:5.8,c:30.9,f:0.9}},
+"بطاطس":{emoji:"🥔",food:"بطاطس مسلوقة",per:135,unit:"جم"},
+"بطاطا":{emoji:"🍠",per:135,unit:"جم",macro:{p:2.7,c:27.9,f:0.2}},
+"توست بني":{emoji:"🍞",food:"توست حبوب كاملة",per:2,unit:"شريحة"},
+"تورتيلا":{emoji:"🌯",per:1,unit:"رغيف",macro:{p:4,c:24,f:4}}
+};
+function itemInfo(g,i){
+ const raw=SUBS[g].items[i],meta=FOOD_META[raw[0]]||{};
+ const base=meta.per||parseFloat(String(raw[1]).replace(/[^\d.]/g,""))||1;
+ const unit=meta.unit||((String(raw[1]).includes("جم"))?"جم":"وحدة");
+ return {name:raw[0],emoji:meta.emoji||"🍽️",base,unit,food:meta.food,macro:meta.macro|| (typeof raw[2]==="object"?raw[2]:null)};
+}
+function choiceOf(key,slot){
+ const c=(state.choices||{})[key]||{},all=slot[0].flatMap(g=>SUBS[g].items.map((_,i)=>({g,i})));
+ const found=all.find(x=>x.g===c.g&&x.i===c.i)||all[0];
+ const it=itemInfo(found.g,found.i);
+ return {...found,qty:Number(c.qty)>0?Number(c.qty):it.base,skip:!!c.skip};
+}
+function setChoice(key,s,prop,v){
+ const m=MEALS.find(x=>key.startsWith(x.id)),slot=m.slots[s],c=choiceOf(key,slot);
+ if(prop==="item"){const [g,i]=v.split(":");c.g=g;c.i=Number(i);c.qty=itemInfo(c.g,c.i).base;c.skip=false}
+ if(prop==="qty"){c.qty=Math.max(0.01,Number(v)||itemInfo(c.g,c.i).base);c.skip=false}
+ if(prop==="skip"){c.skip=!!v}
+ state.choices={...state.choices,[key]:c};persist();
+}
+function valuesOf(g,i,qty){
+ const it=itemInfo(g,i);let f=it.food?foods.find(x=>x.name===it.food):null;
+ let base;
+ if(it.macro){const m=it.macro;base={cal:4*m.p+4*m.c+9*m.f,protein:m.p,carbs:m.c,healthyFat:m.f}}
+ else if(f){const k=it.base/f.per;base={cal:f.cal*k,protein:f.protein*k,carbs:f.carbs*k,healthyFat:f.healthyFat*k}}
+ else return null;
+ const k=qty/it.base;return {cal:base.cal*k,protein:base.protein*k,carbs:base.carbs*k,healthyFat:base.healthyFat*k};
+}
+function renderMeals(){
+ const host=$("mealPlan");if(!host)return;
+ host.innerHTML=MEALS.map(m=>`<div class="meal"><div style="flex:1;min-width:0"><h3>${m.time} · ${m.name}</h3>
+ ${m.slots.map((sl,s)=>{
+  const key=m.id+s,c=choiceOf(key,sl),it=itemInfo(c.g,c.i),main={g:sl[0][0],i:0},mainIt=itemInfo(sl[0][0],0),v=valuesOf(c.g,c.i,c.qty);
+  const options=sl[0].flatMap(g=>SUBS[g].items.map((_,i)=>({g,i}))).filter(o=>o.g!==main.g||o.i!==main.i);
+  return `<div style="border:1px solid var(--border,#ddd);border-radius:12px;padding:10px;margin:10px 0">
+   <label style="display:block;font-weight:700;margin-bottom:6px">${mainIt.emoji} الأساسي: ${mainIt.name} · ${mainIt.base} ${mainIt.unit}</label>
+   <div class="muted" style="font-size:12px;margin-bottom:6px">أو بديل واحد فقط</div>
+   <select style="width:100%;margin-bottom:8px" aria-label="أو اختر بديلًا" onchange="setChoice('${key}',${s},'item',this.value)">
+    <option value="${main.g}:${main.i}" ${c.g===main.g&&c.i===main.i?"selected":""}>${mainIt.emoji} استخدام الأساسي: ${mainIt.name}</option>
+    ${options.map(o=>{const x=itemInfo(o.g,o.i);return `<option value="${o.g}:${o.i}" ${o.g===c.g&&o.i===c.i?"selected":""}>${x.emoji} ${x.name} — ${x.base} ${x.unit}</option>`}).join("")}
+   </select>
+   <label style="display:block;font-size:13px">الكمية الفعلية (${it.unit})</label>
+   <input type="number" min="0.1" step="any" value="${c.qty}" style="width:100%;margin:5px 0 8px" onchange="setChoice('${key}',${s},'qty',this.value)">
+   <label style="display:flex;align-items:center;gap:7px;font-size:13px"><input type="checkbox" ${c.skip?"checked":""} onchange="setChoice('${key}',${s},'skip',this.checked)"> مفيش — تخطي المجموعة دي</label>
+   <p class="muted" style="margin:6px 0 0">${c.skip?"تم تخطي المجموعة":v?`≈ ${Math.round(v.cal)} kcal · بروتين ${v.protein.toFixed(1)} جم · كارب ${v.carbs.toFixed(1)} جم · دهون ${v.healthyFat.toFixed(1)} جم`:"⚠️ القيم الغذائية غير متاحة للصنف ده"}</p>
+  </div>`;
+ }).join("")}
+ <p>${m.extra}</p><div class="actions"><button onclick="logMeal('${m.id}')">سجّل ${m.name}</button></div></div></div>`).join("");
+}
+function logMeal(id){
+ const m=MEALS.find(x=>x.id===id);
+ if(state.foodLog.some(x=>x.date===today()&&x.plan===id)&&!confirm("الوجبة دي متسجلة النهارده. تسجلها تاني؟"))return;
+ let missing=0,added=0;
+ m.slots.forEach((sl,s)=>{const c=choiceOf(id+s,sl);if(c.skip)return;
+ const it=itemInfo(c.g,c.i),v=valuesOf(c.g,c.i,c.qty);if(!v)missing++;
+ const t=v||{cal:0,protein:0,carbs:0,healthyFat:0};
+ state.foodLog.push({id:Date.now()+"-"+s,date:today(),plan:id,meal:mealName[id],name:`${it.emoji} ${it.name} (${c.qty} ${it.unit})${v?"":" ⚠️ بدون سعرات"}`,qty:c.qty,unit:it.unit,cal:t.cal,protein:t.protein,carbs:t.carbs,healthyFat:t.healthyFat});added++;
+ });
+ if(!added){alert("ما اخترتش أي صنف. الوجبة لم تُسجّل.");return}
+ persist();renderMealTracker();alert(missing?`تمت الإضافة. ${missing} صنف من غير قيم غذائية.`:"تمت إضافة الوجبة");
+}
 function renderMealTracker(){
  const host=$("mealTracker"); if(!host)return;
  const meals=[["b","🍳","الفطار"],["l","🍱","الغداء"],["s","🥣","السناك"],["d","🍽️","العشاء"]];
